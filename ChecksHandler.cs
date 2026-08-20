@@ -37,10 +37,21 @@ public class ChecksHandler : MonoBehaviour {
 		}
 	}
 
-	public static ChecksHandler Initialize() {
+	public static ChecksHandler Initialize(SaveState saveState) {
 		GameObject go = new GameObject(nameof(ChecksHandler), [typeof(ChecksHandler)]);
 		DontDestroyOnLoad(go);
-		return go.GetComponent<ChecksHandler>();
+		ChecksHandler result = go.GetComponent<ChecksHandler>();
+
+		if (saveState != null)
+			result._passedChecks.UnionWith(saveState.passedChecks);
+
+		Main.Log.LogDebug($"Initialized {result} with {result._passedChecks.Join()}");
+
+		return result;
+	}
+
+	public void WriteSaveState(SaveState saveState) {
+		saveState.passedChecks.AddRange(_passedChecks);
 	}
 
 	[HarmonyPatch(typeof(SimGameState), nameof(SimGameState.ApplyEventAction))]

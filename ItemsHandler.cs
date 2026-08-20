@@ -17,6 +17,9 @@ public class ItemsHandler : MonoBehaviour {
 	// Received items that need to be handled at the next opportunity
 	protected List<ItemInfo> _itemQueue = new List<ItemInfo>();
 
+	// Already processed items ids, so we don't process them again
+	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
+
 	static ItemsHandler() {
 		Dictionary<long, Func<ItemsHandler, bool>> itemHandlers = new Dictionary<long, Func<ItemsHandler, bool>>();
 		_itemHandlers = itemHandlers;
@@ -35,10 +38,28 @@ public class ItemsHandler : MonoBehaviour {
 		}
 	}
 
-	public static ItemsHandler Initialize() {
+	public static ItemsHandler Initialize(SaveState saveState) {
 		GameObject go = new GameObject(nameof(ItemsHandler), [typeof(ItemsHandler)]);
 		DontDestroyOnLoad(go);
-		return go.GetComponent<ItemsHandler>();
+		ItemsHandler result = go.GetComponent<ItemsHandler>();
+
+		if (saveState != null) {
+			lock (result._processedItems) {
+				foreach (string json in saveState.processedItems) {
+					result._processedItems.Add(SerializableItemInfo.FromJson(json));
+				}
+
+				string processedItemsStr = string.Join(",", result._processedItems);
+				Main.Log.LogDebug($"Initialized {result} with {processedItemsStr}");
+			}
+		}
+
+		return result;
+	}
+
+	public void WriteSaveState(SaveState saveState) {
+		foreach (SerializableItemInfo item in _processedItems)
+			saveState.processedItems.Add(item.ToJson(true));
 	}
 
 	void Update() {
@@ -46,6 +67,11 @@ public class ItemsHandler : MonoBehaviour {
 	}
 
 	public void OnItemReceived(ItemInfo item) {
+		lock (_processedItems) {
+			if (_processedItems.Contains(item.ToSerializable()))
+				return;
+		}
+
 		lock (_itemQueue)
 			_itemQueue.Add(item);
 	}
@@ -67,6 +93,8 @@ public class ItemsHandler : MonoBehaviour {
 					Main.Log.Log($"Successfully handled {item.ItemName}");
 					_itemQueue.RemoveAt(i);
 					--i;
+					lock(_processedItems)
+						_processedItems.Add(item.ToSerializable());
 				}
 			}
 		}

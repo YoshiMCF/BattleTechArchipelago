@@ -14,35 +14,75 @@ namespace BattleTechArchipelago;
 public static class ArchipelagoBridge {
 
 	private static ArchipelagoSession _session;
-	private static ItemsHandler _itemsHandler;
+	private static ItemsHandler itemsHandler { get; set; }
 	internal static ChecksHandler checksHandler { get; private set; }
 
-	public static bool CreateSession(string serverUrl, uint port, string username, string password) {
-		Main.Log.Log($"Creating session {serverUrl}:{port}");
+	const string GAME_NAME = "BATTLETECH";
 
-		_session = ArchipelagoSessionFactory.CreateSession(serverUrl, (int)port);
-		if (_session == null)
+	private static Uri _uri;
+	private static string _username;
+	private static string _password;
+
+	public static bool CreateSession(string serverUrl, uint port, string username, string password) {
+		Uri uri = new Uri($"{serverUrl}:{port}");
+		Main.Log.Log($"Creating session {uri}");
+
+		_session = ArchipelagoSessionFactory.CreateSession(uri);
+		if (_session == null) {
+			Main.Log.LogError("Failed to create Archipelago session");
 			return false;
+		}
+
+		_uri = uri;
+		_username = username;
+		_password = password;
 
 		CreateHandlers();
 		SubscribeToArchipelagoCallbacks();
 
 		Main.Log.Log($"Connecting and logging in as {username}");
 
-		const string GAME_NAME = "BATTLETECH";
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, username, ItemsHandlingFlags.AllItems, password: password);
 		Main.Log.Log(result.Successful ? "Login succeeded" : "Login failed");
 		return result.Successful;
 	}
 
-	private static void CreateHandlers() {
-		if (_itemsHandler != null)
-			UnityEngine.Object.Destroy(_itemsHandler.gameObject);
+	public static void WriteSaveState(SaveState saveState) {
+		saveState.serverUri = _uri.ToString();
+		saveState.username = _username;
+		saveState.password = _password;
+		itemsHandler.WriteSaveState(saveState);
+		checksHandler.WriteSaveState(saveState);
+	}
+
+	public static void ReadSaveState(SaveState saveState) {
+		_uri = new Uri(saveState.serverUri);
+		_username = saveState.username;
+		_password = saveState.password;
+		Main.Log.Log($"Creating session from savegame {_uri}");
+
+		_session = ArchipelagoSessionFactory.CreateSession(_uri);
+		if (_session == null)
+			Main.Log.LogError($"Failed to create Archipelago session");
+
+		CreateHandlers(saveState);
+		if (_session != null)
+			SubscribeToArchipelagoCallbacks();
+
+		Main.Log.Log($"Reconnecting and logging in as {_username}");
+		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password);
+		Main.Log.Log(result.Successful ? "Reconnect succeeded" : "Reconnect failed");
+		// TODO periodically check if we're still connected and if not, reconnect?
+	}
+
+	private static void CreateHandlers(SaveState saveState = null) {
+		if (itemsHandler != null)
+			UnityEngine.Object.Destroy(itemsHandler.gameObject);
 		if (checksHandler != null)
 			UnityEngine.Object.Destroy(checksHandler.gameObject);
 
-		_itemsHandler = ItemsHandler.Initialize();
-		checksHandler = ChecksHandler.Initialize();
+		itemsHandler = ItemsHandler.Initialize(saveState);
+		checksHandler = ChecksHandler.Initialize(saveState);
 	}
 
 	#region Callbacks
@@ -87,7 +127,7 @@ public static class ArchipelagoBridge {
 		ItemInfo item = items.DequeueItem();
 		Main.Log.Log($"Received item: {item.ItemName}");
 
-		_itemsHandler.OnItemReceived(item);
+		itemsHandler.OnItemReceived(item);
 	}
 
 	private static void OnCheckedLocationsUpdated(ReadOnlyCollection<long> newCheckedLocations) {
@@ -112,6 +152,13 @@ public static class ArchipelagoBridge {
 		throw new System.NotImplementedException();
 	}
 	#endregion
+
+	public static void GetSaveData(out string serverUri, out string username, out string password) {
+		serverUri = _uri.ToString();
+		username = _username;
+		password = _password;
+	}
+
 
 	// TODO death link
 }
