@@ -101,9 +101,10 @@
     </Reference>
 
     <!-- Unity stuff -->
+    <Reference Include="Unity.TextMeshPro" />
     <Reference Include="UnityEngine" />
-    <Reference Include="UnityEngine.CoreModule" />
     <Reference Include="UnityEngine.AssetBundleModule" />
+    <Reference Include="UnityEngine.CoreModule" />
     <Reference Include="UnityEngine.IMGUIModule" />
     <Reference Include="UnityEngine.PhysicsModule" />
     <Reference Include="UnityEngine.TextRenderingModule" />

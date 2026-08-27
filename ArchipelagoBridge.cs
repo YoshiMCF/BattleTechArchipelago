@@ -14,7 +14,7 @@ namespace BattleTechArchipelago;
 public static class ArchipelagoBridge {
 
 	private static ArchipelagoSession _session;
-	private static ItemsHandler itemsHandler { get; set; }
+	internal static ItemsHandler itemsHandler { get; set; }
 	internal static ChecksHandler checksHandler { get; private set; }
 
 	const string GAME_NAME = "BATTLETECH";
@@ -153,12 +153,11 @@ public static class ArchipelagoBridge {
 	}
 	#endregion
 
+	// TODO death link
+
 	public static void GetSaveData(out string serverUri, out string username, out string password) {
 		serverUri = _uri.ToString();
 		username = _username;
 		password = _password;
 	}
-
-
-	// TODO death link
 }
