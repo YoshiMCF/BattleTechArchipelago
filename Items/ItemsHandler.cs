@@ -1,4 +1,5 @@
 ﻿using Archipelago.MultiClient.Net.Models;
+using Archipelago.Newtonsoft.Json;
 using BattleTech;
 using System;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ using UnityEngine.Assertions;
 
 namespace BattleTechArchipelago;
 
+[JsonObject(MemberSerialization.OptIn)]
 public class ItemsHandler : MonoBehaviour {
 
 	// int itemId -> what to do when that item is received from the AP server
@@ -15,11 +17,14 @@ public class ItemsHandler : MonoBehaviour {
 	protected static readonly IReadOnlyDictionary<long, Func<ItemsHandler, bool>> _itemHandlers;
 
 	// Received items that need to be handled at the next opportunity
+	[JsonProperty]
 	protected List<ItemInfo> _itemQueue = new List<ItemInfo>();
 
 	// Already processed items ids, so we don't process them again
+	[JsonProperty]
 	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
 
+	[JsonProperty]
 	public LanceLoadoutUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutUtils();
 
 	static ItemsHandler() {
@@ -40,39 +45,9 @@ public class ItemsHandler : MonoBehaviour {
 		}
 	}
 
-	public static ItemsHandler Initialize(SaveState saveState) {
-		GameObject go = new GameObject(nameof(ItemsHandler), [typeof(ItemsHandler)]);
-		DontDestroyOnLoad(go);
-		ItemsHandler result = go.GetComponent<ItemsHandler>();
-
-		if (saveState != null) {
-			lock (result._processedItems) {
-				foreach (string json in saveState.processedItems) {
-					result._processedItems.Add(SerializableItemInfo.FromJson(json));
-				}
-
-				string processedItemsStr = string.Join(",", result._processedItems);
-				Main.Log.LogDebug($"Initialized {result} with {processedItemsStr}");
-			}
-
-			result.lanceLoadoutUtils.Load(saveState);
-		}
-
-		return result;
-	}
-
 	public void SetupInitialState() {
 		Main.Log.LogDebug("Setting up initial state");
 		lanceLoadoutUtils.SetupInitialState();
-	}
-
-	public void WriteSaveState(SaveState saveState) {
-		lock(_processedItems) {
-			foreach (SerializableItemInfo item in _processedItems)
-				saveState.processedItems.Add(item.ToJson(true));
-		}
-
-		lanceLoadoutUtils.Save(saveState);
 	}
 
 	void Update() {

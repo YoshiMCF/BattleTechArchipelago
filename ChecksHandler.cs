@@ -1,4 +1,5 @@
-﻿using BattleTech;
+﻿using Archipelago.Newtonsoft.Json;
+using BattleTech;
 using HarmonyLib;
 using HBS.Collections;
 using System;
@@ -10,6 +11,7 @@ using UnityEngine.Assertions;
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
+[JsonObject(MemberSerialization.OptIn)]
 public class ChecksHandler : MonoBehaviour {
 
 	// int checkId -> function that returns true if the check has succeeded
@@ -17,6 +19,7 @@ public class ChecksHandler : MonoBehaviour {
 	protected static readonly IReadOnlyDictionary<long, Func<ChecksHandler, bool>> _checkHandlers;
 
 	// Checks that have passed and no longer need to be checked again
+	[JsonProperty]
 	protected HashSet<long> _passedChecks = new HashSet<long>();
 
 	static ChecksHandler() {
@@ -37,28 +40,11 @@ public class ChecksHandler : MonoBehaviour {
 		}
 	}
 
-	public static ChecksHandler Initialize(SaveState saveState) {
-		GameObject go = new GameObject(nameof(ChecksHandler), [typeof(ChecksHandler)]);
-		DontDestroyOnLoad(go);
-		ChecksHandler result = go.GetComponent<ChecksHandler>();
-
-		if (saveState != null)
-			result._passedChecks.UnionWith(saveState.passedChecks);
-
-		Main.Log.LogDebug($"Initialized {result} with {result._passedChecks.Join()}");
-
-		return result;
-	}
-
-	public void WriteSaveState(SaveState saveState) {
-		saveState.passedChecks.AddRange(_passedChecks);
-	}
-
 	[HarmonyPatch(typeof(SimGameState), nameof(SimGameState.ApplyEventAction))]
 	[HarmonyPostfix]
 	static void ApplyEventAction(SimGameResultAction action, object additionalObject) {
 		Main.Log.LogDebug($"Event action {action} ({additionalObject}) applied, starting checks");
-		ArchipelagoBridge.checksHandler?.DoChecks();
+		ArchipelagoBridge.instance.checksHandler.DoChecks();
 	}
 
 	private void DoChecks() {
@@ -67,7 +53,7 @@ public class ChecksHandler : MonoBehaviour {
 				continue;
 
 			if (kvp.Value(this)) {
-				ArchipelagoBridge.CompleteLocationCheck(kvp.Key);
+				ArchipelagoBridge.instance.CompleteLocationCheck(kvp.Key);
 				_passedChecks.Add(kvp.Key);
 			}
 		}

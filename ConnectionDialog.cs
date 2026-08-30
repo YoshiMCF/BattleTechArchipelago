@@ -133,7 +133,7 @@ class ConnectionDialog : MonoBehaviour {
 			GUI.color = isValid ? Color.white : Color.grey;
 			Rect newGameRect = new Rect(pos, new Vector2(WINDOW_USABLE_SPACE, ROW_HEIGHT));
 			if (GUI.Button(newGameRect, "Start New Game") && isValid) {
-				bool success = ArchipelagoBridge.CreateSession(_serverUrl, _port, _username, _password);
+				bool success = ArchipelagoBridge.CreateForNewGame(_serverUrl, _port, _username, _password);
 				if (success) {
 					MainMenu mainMenu = LazySingletonBehavior<UIManager>.Instance.GetOrCreateUIModule<MainMenu>();
 					const string BUTTON_NAME = // See MainMenu.ReceiveButtonPress

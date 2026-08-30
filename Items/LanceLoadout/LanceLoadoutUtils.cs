@@ -5,7 +5,7 @@ namespace BattleTechArchipelago;
 
 public class LanceLoadoutUtils {
 
-	public static LanceLoadoutUtils instance { get => ArchipelagoBridge.itemsHandler?.lanceLoadoutUtils; }
+	public static LanceLoadoutUtils instance { get => ArchipelagoBridge.instance.itemsHandler.lanceLoadoutUtils; }
 
 	public int maxLanceTonnage;
 	public int[] maxMechTonnageBySlot = new int[Constants.MECHS_PER_LANCE];
@@ -20,24 +20,16 @@ public class LanceLoadoutUtils {
 	}
 
 	public void SetupInitialState() {
-		maxLanceTonnage = ArchipelagoBridge.GetLanceTonnageData().min;
+		maxLanceTonnage = ArchipelagoBridge.instance.GetLanceTonnageData().min;
 		for (int i = 0; i < Constants.MECHS_PER_LANCE; ++i) {
-			maxMechTonnageBySlot[i] = ArchipelagoBridge.GetMechSlotTonnageData(i).min;
+			maxMechTonnageBySlot[i] = ArchipelagoBridge.instance.GetMechSlotTonnageData(i).min;
 		}
-	}
-
-	public void Save(SaveState saveState) {
-		// TODO
-	}
-
-	public void Load(SaveState saveState) {
-		// TODO
 	}
 
 	public void IncreaseMechSlotTonnage(int slot) {
 		int prevValue = maxMechTonnageBySlot[slot];
 
-		maxMechTonnageBySlot[slot] += ArchipelagoBridge.GetMechSlotTonnageData(slot).increment;
+		maxMechTonnageBySlot[slot] += ArchipelagoBridge.instance.GetMechSlotTonnageData(slot).increment;
 
 		Main.Log.Log($"Max mech tonnage for slot {slot} increased from {prevValue} to {maxMechTonnageBySlot[slot]}");
 	}
@@ -45,7 +37,7 @@ public class LanceLoadoutUtils {
 	public void IncreaseLanceTonnage() {
 		int prevValue = maxLanceTonnage;
 
-		maxLanceTonnage += ArchipelagoBridge.GetLanceTonnageData().increment;
+		maxLanceTonnage += ArchipelagoBridge.instance.GetLanceTonnageData().increment;
 
 		Main.Log.Log($"Max lance tonnage increased from {prevValue} to {maxLanceTonnage}");
 	}
