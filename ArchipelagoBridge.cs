@@ -4,18 +4,22 @@ using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
 using Archipelago.Newtonsoft.Json;
+using UnityEngine.Assertions;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection;
+using System.Globalization;
 
 namespace BattleTechArchipelago;
 
 public static class ArchipelagoBridge {
 
 	private static ArchipelagoSession _session;
-	internal static ItemsHandler itemsHandler { get; set; }
-	internal static ChecksHandler checksHandler { get; private set; }
+	public static ItemsHandler itemsHandler { get; private set; }
+	public static ChecksHandler checksHandler { get; private set; }
+	private static Dictionary<string, object> _slotData; // TODO clear when leaving a game
 
 	const string GAME_NAME = "BATTLETECH";
 
@@ -44,6 +48,12 @@ public static class ArchipelagoBridge {
 
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, username, ItemsHandlingFlags.AllItems, password: password);
 		Main.Log.Log(result.Successful ? "Login succeeded" : "Login failed");
+
+		if (result.Successful) {
+			_slotData = _session.DataStorage.GetSlotData();
+			itemsHandler.SetupInitialState();
+		}
+
 		return result.Successful;
 	}
 
@@ -71,6 +81,10 @@ public static class ArchipelagoBridge {
 
 		Main.Log.Log($"Reconnecting and logging in as {_username}");
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password);
+
+		if (result.Successful)
+			_slotData = _session.DataStorage.GetSlotData();
+
 		Main.Log.Log(result.Successful ? "Reconnect succeeded" : "Reconnect failed");
 		// TODO periodically check if we're still connected and if not, reconnect?
 	}
@@ -159,5 +173,51 @@ public static class ArchipelagoBridge {
 		serverUri = _uri.ToString();
 		username = _username;
 		password = _password;
+		// TODO slot data
 	}
+
+	#region Slot Data
+	public readonly record struct ProgressiveItemData(int min, int max, int increment); // TODO fix editorconfig
+
+	// Json works in int64s and doubles, not ints and floats
+	public static T GetSlotData<T>(string key) {
+		if (!_slotData.TryGetValue(key, out object result)) {
+			Main.Log.LogError($"No slot data found for key {key}");
+			return default;
+		}
+
+		if (result is not T) {
+			Main.Log.LogError($"Slot data for key {key} is {result} ({result.GetType()}), expected {typeof(T)}");
+			return default;
+		}
+
+		return (T)result;
+	}
+
+	public static int GetSlotDataInt(string key) => Convert.ToInt32(GetSlotData<long>(key));
+	public static float GetSlotDataFloat(string key) => Convert.ToSingle(GetSlotData<double>(key));
+	public static string GetSlotDataString(string key) => GetSlotData<string>(key);
+
+	public static ProgressiveItemData GetProgressiveItemData(string minKey, string maxKey, string incrementKey) {
+		return new ProgressiveItemData(GetSlotDataInt(minKey), GetSlotDataInt(maxKey), GetSlotDataInt(incrementKey));
+	}
+
+	public static ProgressiveItemData GetLanceTonnageData() {
+		const string MIN = "min_lance_tonnage";
+		const string MAX = "max_lance_tonnage";
+		const string INC = "lance_tonnage_increment";
+		return GetProgressiveItemData(MIN, MAX, INC);
+	}
+
+	public static ProgressiveItemData GetMechSlotTonnageData(int slot) {
+		Assert.IsTrue(0 < slot && slot < 4); // TODO MECHS_PER_LANCE global
+
+		string slotStr = (slot + 1).ToString(CultureInfo.InvariantCulture);
+		string min = $"min_mech_slot_{slotStr}_tonnage";
+		string max = $"max_mech_slot_{slotStr}_tonnage";
+		string inc = $"mech_slot_{slotStr}_tonnage_increment";
+
+		return GetProgressiveItemData(min, max, inc);
+	}
+	#endregion
 }
