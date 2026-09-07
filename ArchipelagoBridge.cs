@@ -24,7 +24,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	[JsonProperty]
 	public ItemsHandler itemsHandler { get; private set; }
 	[JsonProperty]
-	public ChecksHandler checksHandler { get; private set; }
+	public LocationsHandler locationsHandler { get; private set; }
 	[JsonProperty]
 	private Dictionary<string, object> _slotData;
 
@@ -38,11 +38,11 @@ public class ArchipelagoBridge : MonoBehaviour {
 	internal string _password; // internal so RedactPasswordContractResolver can redact it
 
 	public static ArchipelagoBridge Create() {
-		GameObject go = new GameObject(nameof(BattleTechArchipelago), [typeof(ArchipelagoBridge), typeof(ItemsHandler), typeof(ChecksHandler)]);
+		GameObject go = new GameObject(nameof(BattleTechArchipelago), [typeof(ArchipelagoBridge), typeof(ItemsHandler), typeof(LocationsHandler)]);
 		DontDestroyOnLoad(go);
 		instance = go.GetComponent<ArchipelagoBridge>();
 		instance.itemsHandler = go.GetComponent<ItemsHandler>();
-		instance.checksHandler = go.GetComponent<ChecksHandler>();
+		instance.locationsHandler = go.GetComponent<LocationsHandler>();
 		return instance;
 	}
 
@@ -94,6 +94,8 @@ public class ArchipelagoBridge : MonoBehaviour {
 
 		Main.Log.Log(result.Successful ? "Reconnect succeeded" : "Reconnect failed");
 		// TODO periodically check if we're still connected and if not, reconnect?
+
+		locationsHandler.OnDeserializationComplete();
 	}
 
 	private void GetSlotData() {
