@@ -32,10 +32,16 @@ public class LocationsHandler : MonoBehaviour {
 			if (attribute != null) {
 				Assert.AreEqual(method.ReturnType, typeof(bool));
 				Assert.AreEqual(method.GetParameters().Length, 0);
-				Assert.IsFalse(_locationHandlers.ContainsKey(attribute.id));
+				Assert.IsFalse(_locationHandlers.ContainsKey(attribute.id1));
 
 				Func<LocationsHandler, bool> handler = (LocationsHandler self) => { return (bool)method.Invoke(self, []); };
-				locationHandlers.Add(attribute.id, handler);
+				locationHandlers.Add(attribute.id1, handler);
+
+				if (attribute.id2.HasValue) {
+					long id2 = attribute.id2.Value;
+					Assert.IsFalse(_locationHandlers.ContainsKey(id2));
+					locationHandlers.Add(id2, handler);
+				}
 			}
 		}
 	}
@@ -88,63 +94,63 @@ public class LocationsHandler : MonoBehaviour {
 	}
 
 	// Mission 2: Rent to Own
-	[LocationHandler(1)]
+	[LocationHandler(1, 2)]
 	public bool CheckMission2() => IsMissionComplete(110);
 
 	// Mission 3: Capture the Argo
-	[LocationHandler(2)]
+	[LocationHandler(3, 4)]
 	public bool CheckMission3() => IsMissionComplete(142);
 
 	// Mission 4: Liberation of Weldry
-	[LocationHandler(3)]
+	[LocationHandler(5, 6)]
 	public bool CheckMission4() => IsMissionComplete(221);
 
 	// Mission 5: Liberation: Panzyr
-	[LocationHandler(4)]
+	[LocationHandler(7, 8)]
 	public bool CheckMission5() => IsMissionComplete(321);
 
 	// Mission 6: Liberation: Smithon
-	[LocationHandler(5)]
+	[LocationHandler(9, 10)]
 	public bool CheckMission6() => IsMissionComplete(340);
 
 	// Mission 7: Served Cold
-	[LocationHandler(6)]
+	[LocationHandler(11, 12)]
 	public bool CheckMission7() => IsMissionComplete(351);
 
 	// Mission 8: Raising the Dead
-	[LocationHandler(7)]
+	[LocationHandler(13, 14)]
 	public bool CheckMission8() => IsMissionComplete(411);
 
 	// Mission 9: Escape
-	[LocationHandler(8)]
+	[LocationHandler(15, 16)]
 	public bool CheckMission9() => IsMissionComplete(420);
 
 	// Mission 10: Defense: Smithon
-	[LocationHandler(9)]
+	[LocationHandler(17, 18)]
 	public bool CheckMission10() => IsMissionComplete(510);
 
 	// Mission 11: Liberate: Itrom
-	[LocationHandler(10)]
+	[LocationHandler(19, 20)]
 	public bool CheckMission11() => IsMissionComplete(530);
 
 	// Mission 12: Defense: Panzyr
-	[LocationHandler(11)]
+	[LocationHandler(21, 22)]
 	public bool CheckMission12() => IsMissionComplete(550);
 
 	// Mission 13: Gunboat Diplomacy
-	[LocationHandler(12)]
+	[LocationHandler(23, 24)]
 	public bool CheckMission13() => IsMissionComplete(601);
 
 	// Mission 14: Liberate: Tyrlon
-	[LocationHandler(13)]
+	[LocationHandler(25, 26)]
 	public bool CheckMission14() => IsMissionComplete(620);
 
 	// Mission 15: Locura
-	[LocationHandler(14)]
+	[LocationHandler(27, 28)]
 	public bool CheckMission15() => IsMissionComplete(633);
 
 	// Mission 16: Showdown
-	[LocationHandler(15)]
+	[LocationHandler(29, 30)]
 	public bool CheckMission16() => IsMissionComplete(640);
 	#endregion
 }
