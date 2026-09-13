@@ -2,6 +2,8 @@
 using BattleTech;
 using HarmonyLib;
 using HBS.Collections;
+using HBS.Collections.Generic;
+using Org.BouncyCastle.Math.Raw;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -152,5 +154,103 @@ public class LocationsHandler : MonoBehaviour {
 	// Mission 16: Showdown
 	[LocationHandler(29, 30)]
 	public bool CheckMission16() => IsMissionComplete(640);
+	#endregion
+
+	#region Argo
+	public bool IsArgoResearchComplete(string upgradeId) {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+		if (simGame == null)
+			return false;
+
+		// BattleTech_Data/StreamingAssets/data/shipUpgrades: grep \"Id *
+		return simGame.PurchasedArgoUpgrades.Contains(upgradeId);
+	}
+
+	[LocationHandler(100)]
+	public bool CheckImprovedPowerConduits() => IsArgoResearchComplete("argoUpgrade_power2");
+
+	[LocationHandler(101)]
+	public bool CheckHighCapacityPowerConduits() => IsArgoResearchComplete("argoUpgrade_power3");
+
+	[LocationHandler(102)]
+	public bool CheckStructuralRepair() => IsArgoResearchComplete("argoUpgrade_structure1");
+
+	[LocationHandler(103)]
+	public bool CheckStructuralReinforcement() => IsArgoResearchComplete("argoUpgrade_structure2");
+
+	[LocationHandler(104)]
+	public bool CheckDriveRepairs() => IsArgoResearchComplete("argoUpgrade_drive1");
+
+	[LocationHandler(105)]
+	public bool CheckDriveUpgrades() => IsArgoResearchComplete("argoUpgrade_drive2");
+
+	[LocationHandler(106)]
+	public bool CheckMechBay2() => IsArgoResearchComplete("argoUpgrade_mechBay2");
+
+	[LocationHandler(107)]
+	public bool CheckMechBay3() => IsArgoResearchComplete("argoUpgrade_mechBay3");
+
+	[LocationHandler(108)]
+	public bool CheckRepairScaffolding() => IsArgoResearchComplete("argoUpgrade_mechBay_scaffolding");
+
+	[LocationHandler(109)]
+	public bool CheckRefitHarness() => IsArgoResearchComplete("argoUpgrade_mechBay_refitHarness");
+
+	[LocationHandler(110)]
+	public bool CheckAutomation() => IsArgoResearchComplete("argoUpgrade_mechBay_automation1");
+
+	[LocationHandler(111)]
+	public bool CheckImprovedAutomation() => IsArgoResearchComplete("argoUpgrade_mechBay_automation2");
+
+	[LocationHandler(112)]
+	public bool CheckMachineShop() => IsArgoResearchComplete("argoUpgrade_mechBay_machineShop");
+
+	[LocationHandler(113)]
+	public bool CheckBetaPod() => IsArgoResearchComplete("argoUpgrade_pod2");
+
+	[LocationHandler(114)]
+	public bool CheckGammaPod() => IsArgoResearchComplete("argoUpgrade_pod3");
+
+	[LocationHandler(115)]
+	public bool CheckMedBay2() => IsArgoResearchComplete("argoUpgrade_medBay2");
+
+	[LocationHandler(116)]
+	public bool CheckMedBay3() => IsArgoResearchComplete("argoUpgrade_medBay3");
+
+	[LocationHandler(117)]
+	public bool CheckHospitalBay() => IsArgoResearchComplete("argoUpgrade_medBay_hospital");
+
+	[LocationHandler(118)]
+	public bool CheckLounge() => IsArgoResearchComplete("argoUpgrade_rec_lounge1");
+
+	[LocationHandler(119)]
+	public bool CheckUpgradedLounge() => IsArgoResearchComplete("argoUpgrade_rec_lounge2");
+
+	[LocationHandler(120)]
+	public bool CheckGynmasium() => IsArgoResearchComplete("argoUpgrade_rec_gym");
+
+	[LocationHandler(121)]
+	public bool CheckHydroponicGarden() => IsArgoResearchComplete("argoUpgrade_rec_hydroponics");
+
+	[LocationHandler(122)]
+	public bool CheckLibrary() => IsArgoResearchComplete("argoUpgrade_rec_library1");
+
+	[LocationHandler(123)]
+	public bool CheckImprovedLibrary() => IsArgoResearchComplete("argoUpgrade_rec_library2");
+
+	[LocationHandler(124)]
+	public bool CheckArcade() => IsArgoResearchComplete("argoUpgrade_rec_arcade");
+
+	[LocationHandler(125)]
+	public bool CheckLowGPool() => IsArgoResearchComplete("argoUpgrade_rec_pool");
+
+	[LocationHandler(126)]
+	public bool CheckTrainingModule1() => IsArgoResearchComplete("argoUpgrade_trainingModule1");
+
+	[LocationHandler(127)]
+	public bool CheckTrainingModule2() => IsArgoResearchComplete("argoUpgrade_trainingModule2");
+
+	[LocationHandler(128)]
+	public bool CheckTrainingModule3() => IsArgoResearchComplete("argoUpgrade_trainingModule3");
 	#endregion
 }
