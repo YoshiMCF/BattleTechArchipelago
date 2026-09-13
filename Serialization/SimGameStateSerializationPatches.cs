@@ -7,11 +7,11 @@ using BattleTech.Save.Test;
 using HarmonyLib;
 using System;
 
-namespace BattleTechArchipelago.Serialization;
+namespace BattleTechArchipelago;
 
 [HarmonyPatch]
 public static class SimGameStateSerializationPatches {
-	private static readonly string NAME = nameof(BattleTechArchipelago);
+	public static readonly string STAT_NAME = nameof(BattleTechArchipelago);
 	private static readonly JsonSerializerSettings JSON_SETTINGS;
 	private static readonly JsonSerializerSettings REDACTED_JSON_SETTINGS;
 
@@ -49,9 +49,9 @@ public static class SimGameStateSerializationPatches {
 		}
 		Main.Log.Log($"Saving {redactedJson}");
 
-		Statistic stat = __instance.CompanyStats.GetStatistic(NAME);
+		Statistic stat = __instance.CompanyStats.GetStatistic(STAT_NAME);
 		if (stat == null)
-			__instance.CompanyStats.AddStatistic<string>(NAME, json);
+			__instance.CompanyStats.AddStatistic<string>(STAT_NAME, json);
 		else
 			stat.SetValue(json);
 
@@ -63,7 +63,7 @@ public static class SimGameStateSerializationPatches {
 	static void Rehydrate(SimGameState __instance, GameInstanceSave gameInstanceSave) {
 		Main.Log.LogDebug("Loading");
 
-		Statistic stat = __instance.CompanyStats.GetStatistic(NAME);
+		Statistic stat = __instance.CompanyStats.GetStatistic(STAT_NAME);
 		string json = stat?.Value<string>();
 		if (string.IsNullOrEmpty(json)) {
 			Main.Log.LogWarning("No save data found");
