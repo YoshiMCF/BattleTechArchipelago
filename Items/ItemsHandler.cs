@@ -90,31 +90,31 @@ public class ItemsHandler : MonoBehaviour {
 
 	#region Tonnage
 	[ItemHandler(1)]
-	protected bool IncreaseMechSlot1Tonnage() {
+	public bool IncreaseMechSlot1Tonnage() {
 		lanceLoadoutUtils.IncreaseMechSlotTonnage(0);
 		return true;
 	}
 
 	[ItemHandler(2)]
-	protected bool IncreaseMechSlot2Tonnage() {
+	public bool IncreaseMechSlot2Tonnage() {
 		lanceLoadoutUtils.IncreaseMechSlotTonnage(1);
 		return true;
 	}
 
 	[ItemHandler(3)]
-	protected bool IncreaseMechSlot3Tonnage() {
+	public bool IncreaseMechSlot3Tonnage() {
 		lanceLoadoutUtils.IncreaseMechSlotTonnage(2);
 		return true;
 	}
 
 	[ItemHandler(4)]
-	protected bool IncreaseMechSlot4Tonnage() {
+	public bool IncreaseMechSlot4Tonnage() {
 		lanceLoadoutUtils.IncreaseMechSlotTonnage(3);
 		return true;
 	}
 
 	[ItemHandler(5)]
-	protected bool IncreaseLanceTonnage() {
+	public bool IncreaseLanceTonnage() {
 		lanceLoadoutUtils.IncreaseLanceTonnage();
 		return true;
 	}
@@ -122,7 +122,7 @@ public class ItemsHandler : MonoBehaviour {
 
 	#region Basics
 	[ItemHandler(100)]
-	protected bool Add1MCash() {
+	public bool AddCash() {
 		// See Battletech.SimGameState_Debug.isSimAvailable
 		// Not sure if the check for Combat is necessary. Will anything go wrong if we add cash in combat?
 		bool canAccessSimGame = UnityGameInstance.BattleTechGame.Simulation != null;// && UnityGameInstance.BattleTechGame.Combat == null;
@@ -130,8 +130,318 @@ public class ItemsHandler : MonoBehaviour {
 			return false;
 
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
-		simGame.AddFunds(1000000, "Archipelago");
+
+		int prevCash = simGame.Funds;
+		const int CASH_TO_ADD = 1000000; // TODO pull value from options
+		simGame.AddFunds(CASH_TO_ADD, nameof(BattleTechArchipelago));
+
+		Main.Log.Log($"Added {CASH_TO_ADD}, changing funds from {prevCash} to {simGame.Funds}");
 		return true;
 	}
+	#endregion
+
+	#region Ship and pilot upgrades
+	[ItemHandler(400)]
+	public bool AddMorale() {
+		const int MORALE_TO_ADD = 2; // TODO pull value from options
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		int prevMorale = simGame.Morale;
+		// This calls SGRoomManager.RefreshDisplay(), which may not have loaded its
+		// subcomponents if we call this while loading into a game. Need to hold off on adding items while loading.
+		//simGame.AddMorale(MORALE_TO_ADD, nameof(BattleTechArchipelago));
+		// For now, just add morale without refreshing anything.
+
+		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_MORALE, simGame.Constants.Story.StartingMorale);
+		simGame.CompanyStats.Int_Add(stat, MORALE_TO_ADD);
+
+		Main.Log.Log($"Added {MORALE_TO_ADD}, changing morale from {prevMorale} to {simGame.Morale}");
+		return true;
+	}
+
+	/* TODO
+	[ItemHandler(401)]
+	public bool AddHighSpirits() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+		Pilot randomPilot = simGame.PilotRoster[UnityEngine.Random.Range(0, simGame.PilotRoster.Count)];
+		SimGameEventResult evt = new SimGameEventResult();
+		// SimGameState.BuildSimGameResults()?
+	}
+	*/
+
+	private static readonly string[] TECH_POINT_UPGRADES = {
+		"argo_mechBay_scaffolding",
+		"argo_mechBay_refitHarness",
+		"argo_mechBay_automation1",
+		"argo_mechBay_automation2",
+		"argo_mechBay_machineShop"
+	};
+	[ItemHandler(402)]
+	public bool AddTechPoints() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		foreach (string upgrade in TECH_POINT_UPGRADES) {
+			if (!simGame.CompanyTags.Contains(upgrade)) {
+				// Add the tag for the next Argo upgrade in the list. These are used by events.
+				simGame.CompanyTags.Add(upgrade);
+				Main.Log.Log($"Added upgrade tag {upgrade}");
+				break;
+			}
+		}
+
+		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic("MechTechSkill", simGame.Constants.Story.StartingMechTechSkill);
+		int prevTechPoints = simGame.MechTechSkill;
+		const int TECH_POINTS_TO_ADD = 3; // TODO pull value from options
+		simGame.CompanyStats.Int_Add(stat, TECH_POINTS_TO_ADD); // TODO should probably use ModifyStatistic
+
+		Main.Log.Log($"Added {TECH_POINTS_TO_ADD}, changing tech points from {prevTechPoints} to {simGame.MechTechSkill}");
+		return true;
+	}
+
+	[ItemHandler(403)]
+	public bool AddMechBays() {
+		const int MAX_MECH_PODS = 3;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		Statistic podsStat = simGame.CompanyStats.GetOrCreateStatistic(simGame.Constants.Story.MechBayPodsID,
+			simGame.Constants.Story.StartingMechPods);
+		Statistic mechsStat = simGame.CompanyStats.GetOrCreateStatistic("MechBayPods_Display",
+			simGame.Constants.Story.StartingMechPods * simGame.Constants.Story.MaxMechsPerPod);
+		int prevPodCount = podsStat.Value<int>();
+		int prevMechCount = simGame.GetMaxActiveMechs();
+
+		if (prevPodCount < MAX_MECH_PODS) {
+			simGame.CompanyStats.Int_Add(podsStat, 1);
+			int newPodCount = podsStat.Value<int>();
+			Main.Log.Log($"Added 1 mech pod, changing mech pods from {prevPodCount} to {newPodCount}");
+
+			simGame.CompanyStats.Int_Add(mechsStat, simGame.Constants.Story.MaxMechsPerPod);
+			int newMechCount = simGame.GetMaxActiveMechs();
+			Main.Log.Log($"Added {simGame.Constants.Story.MaxMechsPerPod} max mechs, changing max mechs from {prevMechCount} to {newMechCount}");
+
+			if (newPodCount == 3) {
+				const string MECH_BAY_3 = "argo_mechBay3";
+				simGame.CompanyTags.Add(MECH_BAY_3);
+				Main.Log.Log($"Added upgrade tag {MECH_BAY_3}");
+			} else if (newPodCount == 2) {
+				const string MECH_BAY_2 = "argo_mechBay2";
+				simGame.CompanyTags.Add(MECH_BAY_2);
+				Main.Log.Log($"Added upgrade tag {MECH_BAY_2}");
+			}
+		}
+
+		return true;
+	}
+
+	private static readonly string[] MED_BAY_UPGRADES = {
+		"argo_medBay2",
+		"argo_medBay3",
+		"argo_medbay_hospital"
+	};
+	[ItemHandler(404)]
+	public bool AddMedPoints() {
+		const int MED_POINTS_TO_ADD = 2;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		foreach (string upgrade in MED_BAY_UPGRADES) {
+			if (!simGame.CompanyTags.Contains(upgrade)) {
+				// Add the tag for the next Argo upgrade in the list. These are used by events.
+				simGame.CompanyTags.Add(upgrade);
+				Main.Log.Log($"Added upgrade tag {upgrade}");
+				break;
+			}
+		}
+
+		// Techinically the hospital bay reduces IncapacitedDeathChange and LethalDeathChance by 5% each.
+		// ¯\_(ツ)_/¯
+
+		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic("MedTechSkill", simGame.Constants.Story.StartingMedTechSkill);
+		int prevMedPoints = simGame.MedTechSkill;
+		simGame.CompanyStats.Int_Add(stat, MED_POINTS_TO_ADD); // TODO pull value from options
+
+		Main.Log.Log($"Added {MED_POINTS_TO_ADD} med points, changing med points from {prevMedPoints} to {simGame.MedTechSkill}");
+		return true;
+	}
+
+	[ItemHandler(405)]
+	public bool AddPilotBerths() {
+		const int MAX_PILOT_PODS = 3;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		Statistic podsStat = simGame.CompanyStats.GetOrCreateStatistic(simGame.Constants.Story.BarracksPodsID,
+			simGame.Constants.Story.StartingBarrackPods);
+		Statistic pilotsStat = simGame.CompanyStats.GetOrCreateStatistic("BarracksPods_Display",
+			simGame.Constants.Story.StartingBarrackPods * simGame.Constants.Story.MaxMechWarriorsPerPod);
+		int prevPodCount = podsStat.Value<int>();
+		int prevPilotCount = simGame.GetMaxMechWarriors();
+
+		if (prevPodCount < MAX_PILOT_PODS) {
+			simGame.CompanyStats.Int_Add(podsStat, 1);
+			int newPodCount = podsStat.Value<int>();
+			Main.Log.Log($"Added 1 pilot pod, changing pilot pods from {prevPodCount} to {newPodCount}");
+
+			simGame.CompanyStats.Int_Add(pilotsStat, simGame.Constants.Story.MaxMechWarriorsPerPod);
+			int newPilotCount = simGame.GetMaxMechWarriors();
+			Main.Log.Log($"Added {simGame.Constants.Story.MaxMechWarriorsPerPod} max pilots, changing max pilots from {prevPilotCount} to {newPilotCount}");
+
+			if (newPodCount == 3) {
+				const string POD_3 = "argo_pod3";
+				simGame.CompanyTags.Add(POD_3);
+				Main.Log.Log($"Added upgrade tag {POD_3}");
+			} else if (newPodCount == 2) {
+				const string POD_2 = "argo_pod2";
+				simGame.CompanyTags.Add(POD_2);
+				Main.Log.Log($"Added upgrade tag {POD_2}");
+			}
+		}
+
+		return true;
+	}
+
+	private static readonly string[] TRAINING_MODULE_UPGRADES = {
+		"argo_trainingModule1",
+		"argo_trainingModule2",
+		"argo_trainingModule3",
+	};
+	[ItemHandler(406)]
+	public bool AddTrainingXPPerDay() {
+		const int XP_TO_ADD = 20;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		foreach (string upgrade in TRAINING_MODULE_UPGRADES) {
+			if (!simGame.CompanyTags.Contains(upgrade)) {
+				// Add the tag for the next Argo upgrade in the list. These are used by events.
+				simGame.CompanyTags.Add(upgrade);
+				Main.Log.Log($"Added upgrade tag {upgrade}");
+				break;
+			}
+		}
+
+		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_DAILY_XP, simGame.Constants.Story.StartingPassiveXPGain);
+		int prevXPPerDay = stat.Value<int>();
+		simGame.CompanyStats.Int_Add(stat, XP_TO_ADD); // TODO pull value from options
+
+		Main.Log.Log($"Added {XP_TO_ADD} XP per day, changing XP per day from {prevXPPerDay} to {stat.Value<int>()}");
+		return true;
+	}
+
+	[ItemHandler(407)]
+	public bool AddTrainingMaxXP() {
+		const int XP_CAP_TO_ADD = 10000;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		foreach (string upgrade in TRAINING_MODULE_UPGRADES) {
+			if (!simGame.CompanyTags.Contains(upgrade)) {
+				// Add the tag for the next Argo upgrade in the list. These are used by events.
+				simGame.CompanyTags.Add(upgrade);
+				Main.Log.Log($"Added upgrade tag {upgrade}");
+				break;
+			}
+		}
+
+		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_XP_CAP, simGame.Constants.Story.StartingPassiveXPGainCap);
+		int prevXPCap = stat.Value<int>();
+		simGame.CompanyStats.Int_Add(stat, XP_CAP_TO_ADD); // TODO pull value from options
+
+		Main.Log.Log($"Added {XP_CAP_TO_ADD} XP cap, changing XP cap from {prevXPCap} to {stat.Value<int>()}");
+		return true;
+	}
+
+	// BattleTech_Data/STreamingAssets/data/shipUpgrades
+	private readonly record struct IdAndMorale(string id, int morale);
+	// Upgrade these in any order first...
+	private static readonly IdAndMorale[] REC_ROOM_TIER_1_UPGRADES = {
+		new IdAndMorale("argo_rec_lounge1", 1),
+		new IdAndMorale("argo_rec_library1", 1)
+	};
+	// ... then the rest of the upgrades in any order
+	private static readonly IdAndMorale[] REC_ROOM_TIER_2_UPGRADES = {
+		new IdAndMorale("argo_rec_lounge2", 1),
+		new IdAndMorale("argo_rec_gym", 1),
+		new IdAndMorale("argo_rec_hydroponics", 1),
+		new IdAndMorale("argo_rec_library2", 1),
+		new IdAndMorale("argo_rec_arcade", 2),
+		new IdAndMorale("argo_rec_pool", 2)
+	};
+	private static readonly IdAndMorale[][] REC_ROOMS = { REC_ROOM_TIER_1_UPGRADES, REC_ROOM_TIER_2_UPGRADES };
+	[ItemHandler(408)]
+	public bool AddRecRoom() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		foreach (IdAndMorale[] rooms in REC_ROOMS) {
+			HashSet<IdAndMorale> roomSet = new HashSet<IdAndMorale>(rooms);
+			while (roomSet.Count > 0) {
+				IdAndMorale room = roomSet.GetRandomElement();
+				if (simGame.CompanyTags.Contains(room.id)) {
+					roomSet.Remove(room);
+				} else {
+					simGame.CompanyTags.Add(room.id);
+					Main.Log.Log($"Added upgrade tag {room.id}");
+
+					// This calls SGRoomManager.RefreshDisplay(), which may not have loaded its
+					// subcomponents if we call this while loading into a game. Need to hold off on adding items while loading.
+					//simGame.AddMorale(room.morale, nameof(BattleTechArchipelago));
+					// For now, just add morale without refreshing anything.
+					Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_MORALE, simGame.Constants.Story.StartingMorale);
+					simGame.CompanyStats.Int_Add(stat, room.morale);
+					Main.Log.Log($"Added {room.morale} morale");
+					return true;
+				}
+			}
+		}
+
+		AddMorale();
+		Main.Log.Log($"Out of rec rooms, added morale instead");
+		return true;
+	}
+
+	private static readonly string[] DRIVE_UPGRADES = {
+		"argo_drive1",
+		"argo_drive2"
+	};
+	[ItemHandler(409)]
+	public bool AddArgoDriveSpeed() {
+		const float MULTIPLIER_PER_UPGRADE = 0.9f;
+
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		Statistic multiplierStat = simGame.CompanyStats.GetOrCreateStatistic(simGame.Constants.Story.DriveTravelID,
+			simGame.Constants.Story.StartingDriveMod);
+		Statistic displayStat = simGame.CompanyStats.GetOrCreateStatistic("DriveTravelMultiplier_Display", 0.0f);
+		float prevMultiplier = multiplierStat.Value<float>();
+		float prevDisplay = displayStat.Value<float>();
+
+		simGame.CompanyStats.Float_Multiply(multiplierStat, MULTIPLIER_PER_UPGRADE); // TODO pull value from options
+		float newMultiplier = multiplierStat.Value<float>();
+		Main.Log.Log($"Multiplied travel time by {MULTIPLIER_PER_UPGRADE}, changing drive travel multiplier from {prevMultiplier} to {newMultiplier}");
+
+		float newDisplay = Mathf.Round((1.0f - newMultiplier) * 100.0f);
+		simGame.CompanyStats.Set(displayStat, newDisplay);
+		Main.Log.Log($"Changed travel display from {prevDisplay} to {newDisplay}");
+
+		foreach (string upgrade in DRIVE_UPGRADES) {
+			if (!simGame.CompanyTags.Contains(upgrade)) {
+				// Add the tag for the next Argo upgrade in the list. These are used by events.
+				simGame.CompanyTags.Add(upgrade);
+				Main.Log.Log($"Added upgrade tag {upgrade}");
+				break;
+			}
+		}
+
+		return true;
+	}
+
+	/* TODO
+	[ItemHandler(410)]
+	public bool AddBlackMarketAccess() {
+
+	}
+	*/
 	#endregion
 }
