@@ -12,6 +12,7 @@ using System.IO;
 using System.Reflection;
 using System.Globalization;
 using UnityEngine;
+using System.Threading.Tasks;
 
 namespace BattleTechArchipelago;
 
@@ -27,6 +28,9 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public LocationsHandler locationsHandler { get; private set; }
 	[JsonProperty]
 	private Dictionary<string, object> _slotData;
+	[JsonProperty]
+	private readonly Dictionary<long, ScoutedItemInfo> _scoutedLocations = new Dictionary<long, ScoutedItemInfo>();
+	public IReadOnlyDictionary<long, ScoutedItemInfo> scoutedLocations { get { return _scoutedLocations; } }
 
 	const string GAME_NAME = "BATTLETECH";
 
@@ -36,6 +40,9 @@ public class ArchipelagoBridge : MonoBehaviour {
 	private string _username;
 	[JsonProperty]
 	internal string _password; // internal so RedactPasswordContractResolver can redact it
+
+	private readonly record struct TaskCallback(IAsyncResult task, long locationId, Action<IAsyncResult> onTaskComplete);
+	private readonly List<TaskCallback> _asyncTasks = new List<TaskCallback>();
 
 	public static ArchipelagoBridge Create() {
 		GameObject go = new GameObject(nameof(BattleTechArchipelago), [typeof(ArchipelagoBridge), typeof(ItemsHandler), typeof(LocationsHandler)]);
@@ -96,6 +103,15 @@ public class ArchipelagoBridge : MonoBehaviour {
 		// TODO periodically check if we're still connected and if not, reconnect?
 
 		locationsHandler.OnDeserializationComplete();
+	}
+
+	void Update() {
+		for (int i = _asyncTasks.Count - 1; i >= 0; --i) {
+			if (_asyncTasks[i].task.IsCompleted) {
+				_asyncTasks[i].onTaskComplete(_asyncTasks[i].task);
+				_asyncTasks.RemoveAt(i);
+			}
+		}
 	}
 
 	private void GetSlotData() {
@@ -164,9 +180,33 @@ public class ArchipelagoBridge : MonoBehaviour {
 	}
 
 	public void ScoutLocation(long locationId) {
+		if (_scoutedLocations.ContainsKey(locationId)) {
+			Main.Log.LogWarning($"Already found {locationId}");
+			return;
+		}
+
+		foreach (TaskCallback callback in _asyncTasks) {
+			if (callback.locationId == locationId) {
+				Main.Log.LogDebug($"Already looking for {locationId}");
+				return;
+			}
+		}
+
 		Main.Log.Log($"Scouting location {locationId}");
-		// _session.Locations.ScoutLocationsAsync(); // TODO async message queue
-		throw new System.NotImplementedException();
+
+		Task<Dictionary<long, ScoutedItemInfo>> task = _session.Locations.ScoutLocationsAsync(locationId);
+		_asyncTasks.Add(new TaskCallback(task, locationId, OnScoutLocationComplete));
+	}
+
+	private void OnScoutLocationComplete(IAsyncResult result) {
+		Task<Dictionary<long, ScoutedItemInfo>> task = (Task<Dictionary<long, ScoutedItemInfo>>)result;
+		if (task.IsFaulted) {
+			Main.Log.LogException($"Scout location failed", task.Exception);
+			return;
+		}
+
+		foreach (KeyValuePair<long, ScoutedItemInfo> kvp in task.Result)
+			_scoutedLocations.Add(kvp.Key, kvp.Value);
 	}
 	#endregion
 

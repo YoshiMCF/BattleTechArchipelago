@@ -353,7 +353,7 @@ public class ItemsHandler : MonoBehaviour {
 		return true;
 	}
 
-	// BattleTech_Data/STreamingAssets/data/shipUpgrades
+	// BattleTech_Data/StreamingAssets/data/shipUpgrades
 	private readonly record struct IdAndMorale(string id, int morale);
 	// Upgrade these in any order first...
 	private static readonly IdAndMorale[] REC_ROOM_TIER_1_UPGRADES = {

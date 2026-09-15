@@ -157,6 +157,40 @@ public class LocationsHandler : MonoBehaviour {
 	#endregion
 
 	#region Argo
+	public static IReadOnlyDictionary<long, string> argoUpgradesByAPId { get { return _argoUpgradesByAPId; } }
+	private static readonly Dictionary<long, string> _argoUpgradesByAPId = new Dictionary<long, string> {
+		{ 100, "argoUpgrade_power2" },
+		{ 101, "argoUpgrade_power3" },
+		{ 102, "argoUpgrade_structure1" },
+		{ 103, "argoUpgrade_structure2" },
+		{ 104, "argoUpgrade_drive1" },
+		{ 105, "argoUpgrade_drive2" },
+		{ 106, "argoUpgrade_mechBay2" },
+		{ 107, "argoUpgrade_mechBay3" },
+		{ 108, "argoUpgrade_mechBay_scaffolding" },
+		{ 109, "argoUpgrade_mechBay_refitHarness" },
+		{ 110, "argoUpgrade_mechBay_automation1" },
+		{ 111, "argoUpgrade_mechBay_automation2" },
+		{ 112, "argoUpgrade_mechBay_machineShop" },
+		{ 113, "argoUpgrade_pod2" },
+		{ 114, "argoUpgrade_pod3" },
+		{ 115, "argoUpgrade_medBay2" },
+		{ 116, "argoUpgrade_medBay3" },
+		{ 117, "argoUpgrade_medBay_hospital" },
+		{ 118, "argoUpgrade_rec_lounge1" },
+		{ 119, "argoUpgrade_rec_lounge2" },
+		{ 120, "argoUpgrade_rec_gym" },
+		{ 121, "argoUpgrade_rec_hydroponics" },
+		{ 122, "argoUpgrade_rec_library1" },
+		{ 123, "argoUpgrade_rec_library2" },
+		{ 124, "argoUpgrade_rec_arcade" },
+		{ 125, "argoUpgrade_rec_pool" },
+		{ 126, "argoUpgrade_trainingModule1" },
+		{ 127, "argoUpgrade_trainingModule2" },
+		{ 128, "argoUpgrade_trainingModule3" },
+	};
+
+	public bool IsArgoResearchComplete(long id) => IsArgoResearchComplete(_argoUpgradesByAPId[id]);
 	public bool IsArgoResearchComplete(string upgradeId) {
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 		if (simGame == null)
@@ -167,90 +201,90 @@ public class LocationsHandler : MonoBehaviour {
 	}
 
 	[LocationHandler(100)]
-	public bool CheckImprovedPowerConduits() => IsArgoResearchComplete("argoUpgrade_power2");
+	public bool CheckImprovedPowerConduits() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(101)]
-	public bool CheckHighCapacityPowerConduits() => IsArgoResearchComplete("argoUpgrade_power3");
+	public bool CheckHighCapacityPowerConduits() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(102)]
-	public bool CheckStructuralRepair() => IsArgoResearchComplete("argoUpgrade_structure1");
+	public bool CheckStructuralRepair() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(103)]
-	public bool CheckStructuralReinforcement() => IsArgoResearchComplete("argoUpgrade_structure2");
+	public bool CheckStructuralReinforcement() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(104)]
-	public bool CheckDriveRepairs() => IsArgoResearchComplete("argoUpgrade_drive1");
+	public bool CheckDriveRepairs() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(105)]
-	public bool CheckDriveUpgrades() => IsArgoResearchComplete("argoUpgrade_drive2");
+	public bool CheckDriveUpgrades() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(106)]
-	public bool CheckMechBay2() => IsArgoResearchComplete("argoUpgrade_mechBay2");
+	public bool CheckMechBay2() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(107)]
-	public bool CheckMechBay3() => IsArgoResearchComplete("argoUpgrade_mechBay3");
+	public bool CheckMechBay3() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(108)]
-	public bool CheckRepairScaffolding() => IsArgoResearchComplete("argoUpgrade_mechBay_scaffolding");
+	public bool CheckRepairScaffolding() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(109)]
-	public bool CheckRefitHarness() => IsArgoResearchComplete("argoUpgrade_mechBay_refitHarness");
+	public bool CheckRefitHarness() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(110)]
-	public bool CheckAutomation() => IsArgoResearchComplete("argoUpgrade_mechBay_automation1");
+	public bool CheckAutomation() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(111)]
-	public bool CheckImprovedAutomation() => IsArgoResearchComplete("argoUpgrade_mechBay_automation2");
+	public bool CheckImprovedAutomation() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(112)]
-	public bool CheckMachineShop() => IsArgoResearchComplete("argoUpgrade_mechBay_machineShop");
+	public bool CheckMachineShop() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(113)]
-	public bool CheckBetaPod() => IsArgoResearchComplete("argoUpgrade_pod2");
+	public bool CheckBetaPod() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(114)]
-	public bool CheckGammaPod() => IsArgoResearchComplete("argoUpgrade_pod3");
+	public bool CheckGammaPod() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(115)]
-	public bool CheckMedBay2() => IsArgoResearchComplete("argoUpgrade_medBay2");
+	public bool CheckMedBay2() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(116)]
-	public bool CheckMedBay3() => IsArgoResearchComplete("argoUpgrade_medBay3");
+	public bool CheckMedBay3() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(117)]
-	public bool CheckHospitalBay() => IsArgoResearchComplete("argoUpgrade_medBay_hospital");
+	public bool CheckHospitalBay() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(118)]
-	public bool CheckLounge() => IsArgoResearchComplete("argoUpgrade_rec_lounge1");
+	public bool CheckLounge() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(119)]
-	public bool CheckUpgradedLounge() => IsArgoResearchComplete("argoUpgrade_rec_lounge2");
+	public bool CheckUpgradedLounge() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(120)]
-	public bool CheckGynmasium() => IsArgoResearchComplete("argoUpgrade_rec_gym");
+	public bool CheckGynmasium() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(121)]
-	public bool CheckHydroponicGarden() => IsArgoResearchComplete("argoUpgrade_rec_hydroponics");
+	public bool CheckHydroponicGarden() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(122)]
-	public bool CheckLibrary() => IsArgoResearchComplete("argoUpgrade_rec_library1");
+	public bool CheckLibrary() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(123)]
-	public bool CheckImprovedLibrary() => IsArgoResearchComplete("argoUpgrade_rec_library2");
+	public bool CheckImprovedLibrary() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(124)]
-	public bool CheckArcade() => IsArgoResearchComplete("argoUpgrade_rec_arcade");
+	public bool CheckArcade() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(125)]
-	public bool CheckLowGPool() => IsArgoResearchComplete("argoUpgrade_rec_pool");
+	public bool CheckLowGPool() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(126)]
-	public bool CheckTrainingModule1() => IsArgoResearchComplete("argoUpgrade_trainingModule1");
+	public bool CheckTrainingModule1() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(127)]
-	public bool CheckTrainingModule2() => IsArgoResearchComplete("argoUpgrade_trainingModule2");
+	public bool CheckTrainingModule2() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 
 	[LocationHandler(128)]
-	public bool CheckTrainingModule3() => IsArgoResearchComplete("argoUpgrade_trainingModule3");
+	public bool CheckTrainingModule3() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
 	#endregion
 }
