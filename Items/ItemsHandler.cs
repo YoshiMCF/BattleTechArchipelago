@@ -137,6 +137,18 @@ public class ItemsHandler : MonoBehaviour {
 		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetCashRewardAmount()}, changing funds from {prevCash} to {simGame.Funds}");
 		return true;
 	}
+
+	[ItemHandler(101)]
+	public bool AddPilotXP() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		simGame.Commander.AddExperience(0, nameof(BattleTechArchipelago), ArchipelagoBridge.instance.GetPilotXPRewardAmount());
+		foreach (Pilot pilot in simGame.PilotRoster)
+			pilot.AddExperience(0, nameof(BattleTechArchipelago), ArchipelagoBridge.instance.GetPilotXPRewardAmount());
+
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetPilotXPRewardAmount()} XP to all pilots");
+		return true;
+	}
 	#endregion
 
 	#region Ship and pilot upgrades
