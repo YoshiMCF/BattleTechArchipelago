@@ -20,25 +20,20 @@ public class LanceLoadoutUtils {
 	}
 
 	public void SetupInitialState() {
-		maxLanceTonnage = ArchipelagoBridge.instance.GetLanceTonnageData().min;
-		for (int i = 0; i < Constants.MECHS_PER_LANCE; ++i) {
-			maxMechTonnageBySlot[i] = ArchipelagoBridge.instance.GetMechSlotTonnageData(i).min;
-		}
+		maxLanceTonnage = ArchipelagoBridge.instance.GetStartingLanceTonnage();
+		for (int i = 0; i < Constants.MECHS_PER_LANCE; ++i)
+			maxMechTonnageBySlot[i] = ArchipelagoBridge.instance.GetStartingMechSlotTonnage(i);
 	}
 
 	public void IncreaseMechSlotTonnage(int slot) {
 		int prevValue = maxMechTonnageBySlot[slot];
-
-		maxMechTonnageBySlot[slot] += ArchipelagoBridge.instance.GetMechSlotTonnageData(slot).increment;
-
+		maxMechTonnageBySlot[slot] += Constants.MECH_TONNAGE_INCREMENT;
 		Main.Log.Log($"Max mech tonnage for slot {slot} increased from {prevValue} to {maxMechTonnageBySlot[slot]}");
 	}
 
 	public void IncreaseLanceTonnage() {
 		int prevValue = maxLanceTonnage;
-
-		maxLanceTonnage += ArchipelagoBridge.instance.GetLanceTonnageData().increment;
-
+		maxLanceTonnage += Constants.LANCE_TONNAGE_INCREMENT;
 		Main.Log.Log($"Max lance tonnage increased from {prevValue} to {maxLanceTonnage}");
 	}
 

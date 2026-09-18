@@ -33,15 +33,18 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 			return;
 		}
 
-		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item)) {
-			__instance.SetDetailText(item);
-		} else {
-			ArchipelagoBridge.instance.ScoutLocation(id);
-			// TODO different message if disconnected
-			// TODO different message if Argo scouting id disabled in options
-			__instance.SetDetailText("Loading, please wait"); // TODO different message if disconnected
-			__instance.StartCoroutine(WaitForScoutLocation(__instance, id));
-		}
+		bool shouldShowItem = ArchipelagoBridge.instance.AutoScoutArgoLocations() ||
+			ArchipelagoBridge.instance.locationsHandler.IsArgoResearchComplete(id);
+		if (shouldShowItem) {
+			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item)) {
+				__instance.SetDetailText($"Awarded {item.ItemDisplayName} for {item.Player.Name}");
+			} else {
+				// TODO different message if disconnected
+				__instance.SetDetailText("Loading, please wait");
+				__instance.StartCoroutine(WaitForScoutLocation(__instance, id));
+			}
+		} else
+			__instance.SetDetailText("Location rewards are hidden until the upgrade is complete.");
 	}
 
 	private static IEnumerator WaitForScoutLocation(SGShipModuleUpgradeViewPopulator self, long id) {
@@ -53,7 +56,7 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 	}
 
 	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, ScoutedItemInfo item) {
-		self.SetDetailText($"Unlocks {item.ItemDisplayName} for {item.Player.Name}");
+		self.SetDetailText($"Awards {item.ItemDisplayName} for {item.Player.Name}");
 	}
 
 	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, string text) {

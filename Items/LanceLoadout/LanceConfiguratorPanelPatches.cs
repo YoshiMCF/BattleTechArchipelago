@@ -27,12 +27,12 @@ public static class LanceConfiguratorPanelPatches {
 			return;
 
 		int maxLanceTonnage = LanceLoadoutUtils.instance.maxLanceTonnage;
-		if (maxLanceTonnage < Constants.MAX_POSSIBLE_LANCE_TONNAGE)
+		if (maxLanceTonnage < Constants.MAX_LANCE_TONNAGE)
 			__instance.lanceMaxTonnage = maxLanceTonnage;
 
 		for (int i = 0; i < __instance.slotMaxTonnages.Length; ++i) {
 			int slotMaxTonnage = LanceLoadoutUtils.instance.maxMechTonnageBySlot[i];
-			if (slotMaxTonnage < Constants.MAX_POSSIBLE_MECH_TONNAGE)
+			if (slotMaxTonnage < Constants.MAX_MECH_TONNAGE)
 				__instance.slotMaxTonnages[i] = slotMaxTonnage;
 		}
 	}

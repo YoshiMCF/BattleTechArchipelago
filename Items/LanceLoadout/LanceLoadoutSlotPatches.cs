@@ -29,7 +29,7 @@ public static class LanceLoadoutSlotPatches {
 		Assert.IsTrue(mySlotIndex != -1);
 
 		int apTonnage = LanceLoadoutUtils.instance.maxMechTonnageBySlot[mySlotIndex];
-		if (apTonnage < Constants.MAX_POSSIBLE_MECH_TONNAGE)
+		if (apTonnage < Constants.MAX_MECH_TONNAGE)
 			maxTonnage = apTonnage;
 	}
 }

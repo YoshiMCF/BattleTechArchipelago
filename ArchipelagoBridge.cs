@@ -213,9 +213,8 @@ public class ArchipelagoBridge : MonoBehaviour {
 	// TODO death link
 
 	#region Slot Data
-	public readonly record struct ProgressiveItemData(int min, int max, int increment); // TODO fix editorconfig
-
 	// Json works in int64s and doubles, not ints and floats
+	// String must be something in worlds/battletech/world.py's fill_slot_data
 	public T GetSlotData<T>(string key) {
 		if (!_slotData.TryGetValue(key, out object result)) {
 			Main.Log.LogError($"No slot data found for key {key}");
@@ -230,30 +229,28 @@ public class ArchipelagoBridge : MonoBehaviour {
 		return (T)result;
 	}
 
+	public bool GetSlotDataBool(string key) => GetSlotData<long>(key) != 0;
 	public int GetSlotDataInt(string key) => Convert.ToInt32(GetSlotData<long>(key));
 	public float GetSlotDataFloat(string key) => Convert.ToSingle(GetSlotData<double>(key));
 	public string GetSlotDataString(string key) => GetSlotData<string>(key);
 
-	public ProgressiveItemData GetProgressiveItemData(string minKey, string maxKey, string incrementKey) {
-		return new ProgressiveItemData(GetSlotDataInt(minKey), GetSlotDataInt(maxKey), GetSlotDataInt(incrementKey));
-	}
-
-	public ProgressiveItemData GetLanceTonnageData() {
-		const string MIN = "min_lance_tonnage";
-		const string MAX = "max_lance_tonnage";
-		const string INC = "lance_tonnage_increment";
-		return GetProgressiveItemData(MIN, MAX, INC);
-	}
-
-	public ProgressiveItemData GetMechSlotTonnageData(int slot) {
-		Assert.IsTrue(0 < slot && slot < 4); // TODO MECHS_PER_LANCE global
-
+	public int GetStartingMechSlotTonnage(int slot) {
+		Assert.IsTrue(0 <= slot && slot < Constants.MECHS_PER_LANCE);
 		string slotStr = (slot + 1).ToString(CultureInfo.InvariantCulture);
-		string min = $"min_mech_slot_{slotStr}_tonnage";
-		string max = $"max_mech_slot_{slotStr}_tonnage";
-		string inc = $"mech_slot_{slotStr}_tonnage_increment";
-
-		return GetProgressiveItemData(min, max, inc);
+		return GetSlotDataInt("mech_slot_{slotStr}_starting_tonnage");
 	}
+	public int GetStartingLanceTonnage() => GetSlotDataInt("lance_starting_tonnage");
+	public bool AutoScoutArgoLocations() => GetSlotDataBool("auto_scout_argo_locations");
+	public bool AutoScoutSalvageLocations() => GetSlotDataBool("auto_scout_salvage_locations");
+	public float GetSalvageDropChange() => GetSlotDataInt("ap_salvage_drop_chance") / 100.0f;
+	public int GetCashRewardAmount() => GetSlotDataInt("cash_reward_amount");
+	public int GetPilotXPRewardAmount() => GetSlotDataInt("pilot_xp_reward_amount");
+	public int GetMoraleRewardAmount() => GetSlotDataInt("morale_reward_amount");
+	public int GetHighSpiritsRewardDuration() => GetSlotDataInt("high_spirits_reward_duration");
+	public int GetTechPointsRewardAmount() => GetSlotDataInt("tech_points_reward_amount");
+	public int GetMedPointsRewardAmount() => GetSlotDataInt("med_points_reward_amount");
+	public int GetXPPerDayRewardAmount() => GetSlotDataInt("xp_per_day_reward_amount");
+	public int GetXPCapRewardAmount() => GetSlotDataInt("xp_cap_reward_amount");
+	public float GetArgoDriveSpeedMultiplier() => (100 - GetSlotDataInt("argo_drive_speed_multiplier")) / 100.0f;
 	#endregion
 }

@@ -132,10 +132,9 @@ public class ItemsHandler : MonoBehaviour {
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		int prevCash = simGame.Funds;
-		const int CASH_TO_ADD = 1000000; // TODO pull value from options
-		simGame.AddFunds(CASH_TO_ADD, nameof(BattleTechArchipelago));
+		simGame.AddFunds(ArchipelagoBridge.instance.GetCashRewardAmount(), nameof(BattleTechArchipelago));
 
-		Main.Log.Log($"Added {CASH_TO_ADD}, changing funds from {prevCash} to {simGame.Funds}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetCashRewardAmount()}, changing funds from {prevCash} to {simGame.Funds}");
 		return true;
 	}
 	#endregion
@@ -143,8 +142,6 @@ public class ItemsHandler : MonoBehaviour {
 	#region Ship and pilot upgrades
 	[ItemHandler(400)]
 	public bool AddMorale() {
-		const int MORALE_TO_ADD = 2; // TODO pull value from options
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		int prevMorale = simGame.Morale;
@@ -154,9 +151,9 @@ public class ItemsHandler : MonoBehaviour {
 		// For now, just add morale without refreshing anything.
 
 		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_MORALE, simGame.Constants.Story.StartingMorale);
-		simGame.CompanyStats.Int_Add(stat, MORALE_TO_ADD);
+		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetMoraleRewardAmount());
 
-		Main.Log.Log($"Added {MORALE_TO_ADD}, changing morale from {prevMorale} to {simGame.Morale}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetMoraleRewardAmount()}, changing morale from {prevMorale} to {simGame.Morale}");
 		return true;
 	}
 
@@ -192,10 +189,9 @@ public class ItemsHandler : MonoBehaviour {
 
 		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic("MechTechSkill", simGame.Constants.Story.StartingMechTechSkill);
 		int prevTechPoints = simGame.MechTechSkill;
-		const int TECH_POINTS_TO_ADD = 3; // TODO pull value from options
-		simGame.CompanyStats.Int_Add(stat, TECH_POINTS_TO_ADD); // TODO should probably use ModifyStatistic
+		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetTechPointsRewardAmount()); // TODO should probably use ModifyStatistic
 
-		Main.Log.Log($"Added {TECH_POINTS_TO_ADD}, changing tech points from {prevTechPoints} to {simGame.MechTechSkill}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetTechPointsRewardAmount()}, changing tech points from {prevTechPoints} to {simGame.MechTechSkill}");
 		return true;
 	}
 
@@ -242,8 +238,6 @@ public class ItemsHandler : MonoBehaviour {
 	};
 	[ItemHandler(404)]
 	public bool AddMedPoints() {
-		const int MED_POINTS_TO_ADD = 2;
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		foreach (string upgrade in MED_BAY_UPGRADES) {
@@ -260,9 +254,9 @@ public class ItemsHandler : MonoBehaviour {
 
 		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic("MedTechSkill", simGame.Constants.Story.StartingMedTechSkill);
 		int prevMedPoints = simGame.MedTechSkill;
-		simGame.CompanyStats.Int_Add(stat, MED_POINTS_TO_ADD); // TODO pull value from options
+		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetMedPointsRewardAmount());
 
-		Main.Log.Log($"Added {MED_POINTS_TO_ADD} med points, changing med points from {prevMedPoints} to {simGame.MedTechSkill}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetMedPointsRewardAmount()} med points, changing med points from {prevMedPoints} to {simGame.MedTechSkill}");
 		return true;
 	}
 
@@ -309,8 +303,6 @@ public class ItemsHandler : MonoBehaviour {
 	};
 	[ItemHandler(406)]
 	public bool AddTrainingXPPerDay() {
-		const int XP_TO_ADD = 20;
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		foreach (string upgrade in TRAINING_MODULE_UPGRADES) {
@@ -324,16 +316,14 @@ public class ItemsHandler : MonoBehaviour {
 
 		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_DAILY_XP, simGame.Constants.Story.StartingPassiveXPGain);
 		int prevXPPerDay = stat.Value<int>();
-		simGame.CompanyStats.Int_Add(stat, XP_TO_ADD); // TODO pull value from options
+		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetXPPerDayRewardAmount());
 
-		Main.Log.Log($"Added {XP_TO_ADD} XP per day, changing XP per day from {prevXPPerDay} to {stat.Value<int>()}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetXPPerDayRewardAmount()} XP per day, changing XP per day from {prevXPPerDay} to {stat.Value<int>()}");
 		return true;
 	}
 
 	[ItemHandler(407)]
 	public bool AddTrainingMaxXP() {
-		const int XP_CAP_TO_ADD = 10000;
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		foreach (string upgrade in TRAINING_MODULE_UPGRADES) {
@@ -347,9 +337,9 @@ public class ItemsHandler : MonoBehaviour {
 
 		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_XP_CAP, simGame.Constants.Story.StartingPassiveXPGainCap);
 		int prevXPCap = stat.Value<int>();
-		simGame.CompanyStats.Int_Add(stat, XP_CAP_TO_ADD); // TODO pull value from options
+		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetXPCapRewardAmount());
 
-		Main.Log.Log($"Added {XP_CAP_TO_ADD} XP cap, changing XP cap from {prevXPCap} to {stat.Value<int>()}");
+		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetXPCapRewardAmount()} XP cap, changing XP cap from {prevXPCap} to {stat.Value<int>()}");
 		return true;
 	}
 
@@ -407,8 +397,6 @@ public class ItemsHandler : MonoBehaviour {
 	};
 	[ItemHandler(409)]
 	public bool AddArgoDriveSpeed() {
-		const float MULTIPLIER_PER_UPGRADE = 0.9f;
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		Statistic multiplierStat = simGame.CompanyStats.GetOrCreateStatistic(simGame.Constants.Story.DriveTravelID,
@@ -417,9 +405,9 @@ public class ItemsHandler : MonoBehaviour {
 		float prevMultiplier = multiplierStat.Value<float>();
 		float prevDisplay = displayStat.Value<float>();
 
-		simGame.CompanyStats.Float_Multiply(multiplierStat, MULTIPLIER_PER_UPGRADE); // TODO pull value from options
+		simGame.CompanyStats.Float_Multiply(multiplierStat, ArchipelagoBridge.instance.GetArgoDriveSpeedMultiplier());
 		float newMultiplier = multiplierStat.Value<float>();
-		Main.Log.Log($"Multiplied travel time by {MULTIPLIER_PER_UPGRADE}, changing drive travel multiplier from {prevMultiplier} to {newMultiplier}");
+		Main.Log.Log($"Multiplied travel time by {ArchipelagoBridge.instance.GetArgoDriveSpeedMultiplier()}, changing drive travel multiplier from {prevMultiplier} to {newMultiplier}");
 
 		float newDisplay = Mathf.Round((1.0f - newMultiplier) * 100.0f);
 		simGame.CompanyStats.Set(displayStat, newDisplay);

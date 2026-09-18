@@ -13,7 +13,7 @@ public static class LanceHeaderWidgetPatches {
 			return;
 
 		int maxLanceTonnage = LanceLoadoutUtils.instance.maxLanceTonnage;
-		if (maxLanceTonnage >= Constants.MAX_POSSIBLE_LANCE_TONNAGE)
+		if (maxLanceTonnage >= Constants.MAX_LANCE_TONNAGE)
 			return;
 
 		__instance.lanceMaxTonnage = maxLanceTonnage;
