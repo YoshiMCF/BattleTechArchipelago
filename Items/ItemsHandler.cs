@@ -65,6 +65,10 @@ public class ItemsHandler : MonoBehaviour {
 	}
 
 	public void TryHandleItemQueue() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+		if (simGame == null)
+			return;
+
 		lock (_itemQueue) {
 			for (int i = 0; i < _itemQueue.Count; ++i) {
 				ItemInfo item = _itemQueue[i];
@@ -141,6 +145,9 @@ public class ItemsHandler : MonoBehaviour {
 	[ItemHandler(101)]
 	public bool AddPilotXP() {
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		if (simGame.Commander == null)
+			return false;
 
 		simGame.Commander.AddExperience(0, nameof(BattleTechArchipelago), ArchipelagoBridge.instance.GetPilotXPRewardAmount());
 		foreach (Pilot pilot in simGame.PilotRoster)

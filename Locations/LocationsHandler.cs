@@ -49,6 +49,10 @@ public class LocationsHandler : MonoBehaviour {
 	}
 
 	public void DoChecks() {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+		if (simGame == null)
+			return;
+
 		foreach (KeyValuePair<long, Func<LocationsHandler, bool>> kvp in _locationHandlers) {
 			if (_passedLocations.Contains(kvp.Key))
 				continue;
@@ -286,5 +290,105 @@ public class LocationsHandler : MonoBehaviour {
 
 	[LocationHandler(128)]
 	public bool CheckTrainingModule3() => IsArgoResearchComplete(MethodBase.GetCurrentMethod().GetCustomAttribute<LocationHandlerAttribute>().id1);
+	#endregion
+
+	#region Pilot Thresholds
+	public bool DoesPilotHaveSkillAtLevel(Pilot pilot, int level, SkillType skill) {
+		switch (skill) {
+			case SkillType.Piloting:
+				return pilot.Piloting >= level;
+			case SkillType.Gunnery:
+				return pilot.Gunnery >= level;
+			case SkillType.Guts:
+				return pilot.Guts >= level;
+			case SkillType.Tactics:
+				return pilot.Tactics >= level;
+			default:
+				Main.Log.LogError("Invalid SkillType {skill} passed to IsPilotPastThreshold");
+				return false;
+		}
+	}
+
+	public bool DoesAnyPilotHaveSkillAtLevel(int level, SkillType skill) {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+		if (simGame.Commander == null)
+			return false;
+
+		if (DoesPilotHaveSkillAtLevel(simGame.Commander, level, skill))
+			return true;
+
+		foreach (Pilot pilot in simGame.PilotRoster) {
+			if (DoesPilotHaveSkillAtLevel(pilot, level, skill))
+				return true;
+		}
+
+		return false;
+	}
+
+	public bool DoesPilotHaveAllSkillsAtLevel(Pilot pilot, int level) {
+		return pilot.Piloting >= level && pilot.Gunnery >= level && pilot.Guts >= level && pilot.Tactics >= level;
+	}
+
+	public bool DoesAnyPilotHaveAllSkillsAtLevel(int level) {
+		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		if (simGame.Commander == null)
+			return false;
+
+		if (DoesPilotHaveAllSkillsAtLevel(simGame.Commander, level))
+			return true;
+
+		foreach (Pilot pilot in simGame.PilotRoster) {
+			if (DoesPilotHaveAllSkillsAtLevel(pilot, level))
+				return true;
+		}
+
+		return false;
+	}
+
+	[LocationHandler(200)]
+	public bool DoesAnyPilotHave5Gunnery() => DoesAnyPilotHaveSkillAtLevel(5, SkillType.Gunnery);
+
+	[LocationHandler(201)]
+	public bool DoesAnyPilotHave5Piloting() => DoesAnyPilotHaveSkillAtLevel(5, SkillType.Piloting);
+
+	[LocationHandler(202)]
+	public bool DoesAnyPilotHave5Guts() => DoesAnyPilotHaveSkillAtLevel(5, SkillType.Guts);
+
+	[LocationHandler(203)]
+	public bool DoesAnyPilotHave5Tactics() => DoesAnyPilotHaveSkillAtLevel(5, SkillType.Tactics);
+
+	[LocationHandler(204)]
+	public bool DoesAnyPilotHave5InAllSkills() => DoesAnyPilotHaveAllSkillsAtLevel(5);
+
+	[LocationHandler(205)]
+	public bool DoesAnyPilotHave8Gunnery() => DoesAnyPilotHaveSkillAtLevel(8, SkillType.Gunnery);
+
+	[LocationHandler(206)]
+	public bool DoesAnyPilotHave8Piloting() => DoesAnyPilotHaveSkillAtLevel(8, SkillType.Piloting);
+
+	[LocationHandler(207)]
+	public bool DoesAnyPilotHave8Guts() => DoesAnyPilotHaveSkillAtLevel(8, SkillType.Guts);
+
+	[LocationHandler(208)]
+	public bool DoesAnyPilotHave8Tactics() => DoesAnyPilotHaveSkillAtLevel(8, SkillType.Tactics);
+
+	[LocationHandler(209)]
+	public bool DoesAnyPilotHave8InAllSkills() => DoesAnyPilotHaveAllSkillsAtLevel(8);
+
+	[LocationHandler(210)]
+	public bool DoesAnyPilotHave10Gunnery() => DoesAnyPilotHaveSkillAtLevel(10, SkillType.Gunnery);
+
+	[LocationHandler(211)]
+	public bool DoesAnyPilotHave10Piloting() => DoesAnyPilotHaveSkillAtLevel(10, SkillType.Piloting);
+
+	[LocationHandler(212)]
+	public bool DoesAnyPilotHave10Guts() => DoesAnyPilotHaveSkillAtLevel(10, SkillType.Guts);
+
+	[LocationHandler(213)]
+	public bool DoesAnyPilotHave10Tactics() => DoesAnyPilotHaveSkillAtLevel(10, SkillType.Tactics);
+
+	[LocationHandler(214)]
+	public bool DoesAnyPilotHave10InAllSkills() => DoesAnyPilotHaveAllSkillsAtLevel(10);
 	#endregion
 }
