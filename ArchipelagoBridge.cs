@@ -97,7 +97,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password);
 
 		if (result.Successful)
-			_slotData = _session.DataStorage.GetSlotData();
+			GetSlotData();
 
 		Main.Log.Log(result.Successful ? "Reconnect succeeded" : "Reconnect failed");
 		// TODO periodically check if we're still connected and if not, reconnect?
@@ -116,6 +116,8 @@ public class ArchipelagoBridge : MonoBehaviour {
 
 	private void GetSlotData() {
 		_slotData = _session.DataStorage.GetSlotData();
+		string dataStr = string.Join(", ", _slotData);
+		Main.Log.Log($"Slot data: {dataStr}");
 	}
 
 	#region Callbacks
@@ -237,7 +239,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetStartingMechSlotTonnage(int slot) {
 		Assert.IsTrue(0 <= slot && slot < Constants.MECHS_PER_LANCE);
 		string slotStr = (slot + 1).ToString(CultureInfo.InvariantCulture);
-		return GetSlotDataInt("mech_slot_{slotStr}_starting_tonnage");
+		return GetSlotDataInt($"mech_slot_{slotStr}_starting_tonnage");
 	}
 	public int GetStartingLanceTonnage() => GetSlotDataInt("lance_starting_tonnage");
 	public bool AutoScoutArgoLocations() => GetSlotDataBool("auto_scout_argo_locations");
