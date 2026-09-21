@@ -32,6 +32,8 @@ class ConnectionDialog : MonoBehaviour {
 	static void Init(MainMenu __instance) {
 		GameObject connectionDialogGO = new GameObject("ConnectionDialog", [typeof(RectTransform), typeof(ConnectionDialog)]);
 		connectionDialogGO.transform.parent = __instance.gameObject.transform;
+
+		Main.LoadAPLogo();
 	}
 
 	void Awake() {

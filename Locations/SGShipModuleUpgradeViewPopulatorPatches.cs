@@ -41,6 +41,7 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 			} else {
 				// TODO different message if disconnected
 				__instance.SetDetailText("Loading, please wait");
+				ArchipelagoBridge.instance.ScoutLocation(id);
 				__instance.StartCoroutine(WaitForScoutLocation(__instance, id));
 			}
 		} else

@@ -127,16 +127,12 @@ public class ItemsHandler : MonoBehaviour {
 	#region Basics
 	[ItemHandler(100)]
 	public bool AddCash() {
-		// See Battletech.SimGameState_Debug.isSimAvailable
-		// Not sure if the check for Combat is necessary. Will anything go wrong if we add cash in combat?
-		bool canAccessSimGame = UnityGameInstance.BattleTechGame.Simulation != null;// && UnityGameInstance.BattleTechGame.Combat == null;
-		if (!canAccessSimGame)
-			return false;
-
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		int prevCash = simGame.Funds;
-		simGame.AddFunds(ArchipelagoBridge.instance.GetCashRewardAmount(), nameof(BattleTechArchipelago));
+
+		// AddFunds will throw an exception if UX is not attached to SimGameState.
+		simGame.AddFunds(ArchipelagoBridge.instance.GetCashRewardAmount(), nameof(BattleTechArchipelago), updateBurndown: simGame.UXAttached);
 
 		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetCashRewardAmount()}, changing funds from {prevCash} to {simGame.Funds}");
 		return true;
@@ -164,13 +160,15 @@ public class ItemsHandler : MonoBehaviour {
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 
 		int prevMorale = simGame.Morale;
-		// This calls SGRoomManager.RefreshDisplay(), which may not have loaded its
-		// subcomponents if we call this while loading into a game. Need to hold off on adding items while loading.
-		//simGame.AddMorale(MORALE_TO_ADD, nameof(BattleTechArchipelago));
-		// For now, just add morale without refreshing anything.
 
-		Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_MORALE, simGame.Constants.Story.StartingMorale);
-		simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetMoraleRewardAmount());
+		// AddMorale will throw an exception if UX is not attached to SimGameState.
+		if (simGame.UXAttached) {
+			simGame.AddMorale(ArchipelagoBridge.instance.GetMoraleRewardAmount(), nameof(BattleTechArchipelago));
+		} else {
+			Statistic stat = simGame.CompanyStats.GetOrCreateStatistic(SimGameState.COMPANYSTAT_MORALE, simGame.Constants.Story.StartingMorale,
+				new Statistic.Validator<int>(simGame.MinimumZeroMaximumFiftyValidator<int>));
+			simGame.CompanyStats.Int_Add(stat, ArchipelagoBridge.instance.GetMoraleRewardAmount());
+		}
 
 		Main.Log.Log($"Added {ArchipelagoBridge.instance.GetMoraleRewardAmount()}, changing morale from {prevMorale} to {simGame.Morale}");
 		return true;

@@ -244,7 +244,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetStartingLanceTonnage() => GetSlotDataInt("lance_starting_tonnage");
 	public bool AutoScoutArgoLocations() => GetSlotDataBool("auto_scout_argo_locations");
 	public bool AutoScoutSalvageLocations() => GetSlotDataBool("auto_scout_salvage_locations");
-	public float GetSalvageDropChange() => GetSlotDataInt("ap_salvage_drop_chance") / 100.0f;
+	public float GetSalvageDropChance() => GetSlotDataInt("ap_salvage_drop_chance") / 100.0f;
 	public int GetCashRewardAmount() => GetSlotDataInt("cash_reward_amount");
 	public int GetPilotXPRewardAmount() => GetSlotDataInt("pilot_xp_reward_amount");
 	public int GetMoraleRewardAmount() => GetSlotDataInt("morale_reward_amount");
@@ -254,5 +254,6 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetXPPerDayRewardAmount() => GetSlotDataInt("xp_per_day_reward_amount");
 	public int GetXPCapRewardAmount() => GetSlotDataInt("xp_cap_reward_amount");
 	public float GetArgoDriveSpeedMultiplier() => (100 - GetSlotDataInt("argo_drive_speed_multiplier")) / 100.0f;
+	public int GetSalvageLocationCount() => 100; // TODO
 	#endregion
 }

@@ -1,11 +1,19 @@
-﻿
+﻿using BattleTech;
+using BattleTech.Data;
 using HarmonyLib;
 using HBS.Logging;
-using System;
+using SVGImporter;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Assertions;
+using Logger = HBS.Logging.Logger;
 
 namespace BattleTechArchipelago;
 
 public static class Main {
+	// Thanks to Torvosaure on the AP Discord
+	public static readonly string AP_ICON_NAME = "ap_logo";
+
 	// TODO change to LogLevel.Log in release for 1.0.0
 	public static readonly ILog Log = Logger.GetLogger(nameof(BattleTechArchipelago), LogLevel.Debug);
 	public static void Start() {
@@ -24,6 +32,17 @@ public static class Main {
 
 		// run a specific patch found in a class which wasn't annotated with HarmonyPatch and therefore wasn't applied earlier
 		Harmony.CreateAndPatchAll(typeof(Main));
+	}
+
+	public static void LoadAPLogo() {
+		string dir = Path.GetDirectoryName(typeof(Main).Assembly.Location);
+		string logoPath = Path.Combine(dir, "ap_logo.svg");
+
+		Log.Log($"Loading AP logo {logoPath}");
+
+		LoadRequest loadRequest = UnityGameInstance.BattleTechGame.DataManager.CreateLoadRequest();
+		loadRequest.AddLoadRequest<SVGAsset>(BattleTechResourceType.SVGAsset, AP_ICON_NAME, callback: null);
+		loadRequest.ProcessRequests();
 	}
 
 	[HarmonyPatch(typeof(VersionInfo), nameof(VersionInfo.GetReleaseVersion))]

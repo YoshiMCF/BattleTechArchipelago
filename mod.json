@@ -8,5 +8,11 @@
 	"DLL": "BattleTechArchipelago.dll",
 	"DLLEntryPoint": "BattleTechArchipelago.Main.Start",
 
-	"DependsOn": ["ModTek"]
+	"DependsOn": ["ModTek"],
+	"Manifest": [
+		{
+			"Type": "SVGAsset",
+			"Path": "icons"
+		}
+	]
 }

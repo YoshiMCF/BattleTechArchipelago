@@ -1,13 +1,16 @@
-﻿using BattleTech.Framework;
-using BattleTech.UI;
+﻿using Archipelago.Newtonsoft.Json;
+using BattleTech.Framework;
 
 namespace BattleTechArchipelago;
 
+[JsonObject(MemberSerialization.OptIn)]
 public class LanceLoadoutUtils {
 
 	public static LanceLoadoutUtils instance { get => ArchipelagoBridge.instance.itemsHandler.lanceLoadoutUtils; }
 
+	[JsonProperty]
 	public int maxLanceTonnage;
+	[JsonProperty]
 	public int[] maxMechTonnageBySlot = new int[Constants.MECHS_PER_LANCE];
 
 	// First, LanceConfiguratorPanel.SetData() is called with a LanceConfiguration.

@@ -1,9 +1,5 @@
 ﻿using Archipelago.Newtonsoft.Json;
 using BattleTech;
-using HarmonyLib;
-using HBS.Collections;
-using HBS.Collections.Generic;
-using Org.BouncyCastle.Math.Raw;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -12,7 +8,6 @@ using UnityEngine.Assertions;
 
 namespace BattleTechArchipelago;
 
-[HarmonyPatch]
 [JsonObject(MemberSerialization.OptIn)]
 public class LocationsHandler : MonoBehaviour {
 
@@ -20,9 +15,9 @@ public class LocationsHandler : MonoBehaviour {
 	// Populated automatically using the [LocationHandler(id)] attribute
 	protected static readonly IReadOnlyDictionary<long, Func<LocationsHandler, bool>> _locationHandlers;
 
-	// Locations that have passed and no longer need to be checked again
+	// Locations that have been checked and no longer need to be checked again
 	[JsonProperty]
-	protected HashSet<long> _passedLocations = new HashSet<long>();
+	protected HashSet<long> _checkedLocations = new HashSet<long>();
 
 	static LocationsHandler() {
 		Dictionary<long, Func<LocationsHandler, bool>> locationHandlers = new Dictionary<long, Func<LocationsHandler, bool>>();
@@ -54,12 +49,12 @@ public class LocationsHandler : MonoBehaviour {
 			return;
 
 		foreach (KeyValuePair<long, Func<LocationsHandler, bool>> kvp in _locationHandlers) {
-			if (_passedLocations.Contains(kvp.Key))
+			if (_checkedLocations.Contains(kvp.Key))
 				continue;
 
 			if (kvp.Value(this)) {
 				ArchipelagoBridge.instance.CompleteLocationCheck(kvp.Key);
-				_passedLocations.Add(kvp.Key);
+				_checkedLocations.Add(kvp.Key);
 			}
 		}
 	}
@@ -390,5 +385,19 @@ public class LocationsHandler : MonoBehaviour {
 
 	[LocationHandler(214)]
 	public bool DoesAnyPilotHave10InAllSkills() => DoesAnyPilotHaveAllSkillsAtLevel(10);
+	#endregion
+
+	#region Salvage
+	public void CompleteSalvageLocationCheck(long id) {
+		Assert.IsTrue(1000 <= id && id <= 1100);
+		if (_checkedLocations.Add(id))
+			ArchipelagoBridge.instance.CompleteLocationCheck(id);
+	}
+
+	public long? GetUnclaimedSalvageId() {
+		// TODO
+		const long TEMP_SALVAGE_ID = 1000;
+		return _checkedLocations.Contains(TEMP_SALVAGE_ID) ? null : TEMP_SALVAGE_ID;
+	}
 	#endregion
 }

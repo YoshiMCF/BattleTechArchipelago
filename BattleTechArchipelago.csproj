@@ -41,6 +41,7 @@
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
     <Copy SourceFiles="mod.json" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
     <Copy SourceFiles="@(DLLs)" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
+    <Copy SourceFiles="ap_logo.svg" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\icons\" />
   </Target>
 
   <PropertyGroup>
@@ -109,6 +110,7 @@
     <Reference Include="UnityEngine.PhysicsModule" />
     <Reference Include="UnityEngine.TextRenderingModule" />
     <Reference Include="UnityEngine.UI" />
+    <Reference Include="Assembly-CSharp-firstpass" /> <!-- SVGs -->
   </ItemGroup>
 
   <ItemGroup>
