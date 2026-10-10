@@ -23,6 +23,7 @@ public class ItemsHandler : MonoBehaviour {
 	// Already processed items ids, so we don't process them again
 	[JsonProperty]
 	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
+	public IReadOnlyList<SerializableItemInfo> processedItems {  get { return _processedItems; } }
 
 	[JsonProperty]
 	public LanceLoadoutUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutUtils();
@@ -90,6 +91,14 @@ public class ItemsHandler : MonoBehaviour {
 				}
 			}
 		}
+	}
+
+	public bool HasItem(long itemId) {
+		foreach (SerializableItemInfo itemInfo in _processedItems) {
+			if (itemInfo.ItemId == itemId)
+				return true;
+		}
+		return false;
 	}
 
 	#region Tonnage
@@ -448,5 +457,51 @@ public class ItemsHandler : MonoBehaviour {
 
 	}
 	*/
+	#endregion
+
+	#region Abilities
+	public const long JUMP_JETS_ITEM_ID = 500;
+	[ItemHandler(JUMP_JETS_ITEM_ID)]
+	public bool UnlockJumpJets() => true;
+
+	public const long PRECISION_SHOT_ITEM_ID = 501;
+	[ItemHandler(PRECISION_SHOT_ITEM_ID)]
+	public bool UnlockPrecisionShot() => true;
+
+	public const long VIGILANCE_ITEM_ID = 502;
+	[ItemHandler(VIGILANCE_ITEM_ID)]
+	public bool UnlockVigilance() => true;
+
+	public const long MULTI_TARGET_ITEM_ID = 503;
+	[ItemHandler(MULTI_TARGET_ITEM_ID)]
+	public bool UnlockMultiTarget() => true;
+
+	public const long BREACHING_SHOT_ITEM_ID = 504;
+	[ItemHandler(BREACHING_SHOT_ITEM_ID)]
+	public bool UnlockBreachingShot() => true;
+
+	public const long BULWARK_ITEM_ID = 505;
+	[ItemHandler(BULWARK_ITEM_ID)]
+	public bool UnlockBulwark() => true;
+
+	public const long COOLANT_VENT_ITEM_ID = 506;
+	[ItemHandler(COOLANT_VENT_ITEM_ID)]
+	public bool UnlockCoolantVent() => true;
+
+	public const long SURE_FOOTING_ITEM_ID = 507;
+	[ItemHandler(SURE_FOOTING_ITEM_ID)]
+	public bool UnlockSureFooting() => true;
+
+	public const long ACE_PILOT_ITEM_ID = 508;
+	[ItemHandler(ACE_PILOT_ITEM_ID)]
+	public bool UnlockAcePilot() => true;
+
+	public const long SENSOR_LOCK_ITEM_ID = 509;
+	[ItemHandler(SENSOR_LOCK_ITEM_ID)]
+	public bool UnlockSensorLock() => true;
+
+	public const long MASTER_TACTICIAN_ITEM_ID = 510;
+	[ItemHandler(MASTER_TACTICIAN_ITEM_ID)]
+	public bool UnlockMasterTactician() => true;
 	#endregion
 }
