@@ -4,9 +4,9 @@ using BattleTech.Framework;
 namespace BattleTechArchipelago;
 
 [JsonObject(MemberSerialization.OptIn)]
-public class LanceLoadoutUtils {
+public class LanceLoadoutTonnageUtils {
 
-	public static LanceLoadoutUtils instance { get => ArchipelagoBridge.instance.itemsHandler.lanceLoadoutUtils; }
+	public static LanceLoadoutTonnageUtils instance { get => ArchipelagoBridge.instance.itemsHandler.lanceLoadoutUtils; }
 
 	[JsonProperty]
 	public int maxLanceTonnage;
@@ -19,7 +19,7 @@ public class LanceLoadoutUtils {
 	// So this needs to keep track of if the lance really does have any locked slots starting with that initial call to LanceConfiguratorPanel.SetData()
 	public bool lanceHasLockedSlots = false;
 
-	public LanceLoadoutUtils() {
+	public LanceLoadoutTonnageUtils() {
 	}
 
 	public void SetupInitialState() {

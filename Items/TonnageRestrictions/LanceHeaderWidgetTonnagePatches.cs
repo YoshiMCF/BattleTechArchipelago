@@ -5,14 +5,14 @@ using HarmonyLib;
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
-public static class LanceHeaderWidgetPatches {
+public static class LanceHeaderWidgetTonnagePatches {
 	[HarmonyPatch(typeof(LanceHeaderWidget), nameof(LanceHeaderWidget.SetData))]
 	[HarmonyPostfix]
 	public static void SetData(LanceHeaderWidget __instance, Contract contract) {
-		if (!LanceLoadoutUtils.instance.UseArchipelagoTonnageRestrictions(contract?.Override))
+		if (!LanceLoadoutTonnageUtils.instance.UseArchipelagoTonnageRestrictions(contract?.Override))
 			return;
 
-		int maxLanceTonnage = LanceLoadoutUtils.instance.maxLanceTonnage;
+		int maxLanceTonnage = LanceLoadoutTonnageUtils.instance.maxLanceTonnage;
 		if (maxLanceTonnage >= Constants.MAX_LANCE_TONNAGE)
 			return;
 

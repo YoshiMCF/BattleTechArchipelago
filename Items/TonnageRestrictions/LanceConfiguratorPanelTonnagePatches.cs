@@ -8,7 +8,7 @@ using UnityEngine.Events;
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
-public static class LanceConfiguratorPanelPatches {
+public static class LanceConfiguratorPanelTonnagePatches {
 	[HarmonyPatch(typeof(LanceConfiguratorPanel), nameof(LanceConfiguratorPanel.SetData))]
 	[HarmonyPrefix]
 	public static void SetData(LanceConfiguratorPanel __instance, SimGameState sim, Contract contract, string playerGUID, List<MechDef> mechs,
@@ -16,22 +16,22 @@ public static class LanceConfiguratorPanelPatches {
 			LanceConfiguration overrideLance, LanceConfiguration lastLance, string overrideLanceName,
 			UnityAction confirmCB = null, UnityAction cancelCB = null) {
 
-		LanceLoadoutUtils.instance.lanceHasLockedSlots = (overrideLance?.GetLanceUnits().Length ?? 0) > 0;
+		LanceLoadoutTonnageUtils.instance.lanceHasLockedSlots = (overrideLance?.GetLanceUnits().Length ?? 0) > 0;
 	}
 
 	[HarmonyPatch(typeof(LanceConfiguratorPanel), nameof(LanceConfiguratorPanel.ValidateLanceTonnage))]
 	[HarmonyPrefix]
 	public static void ValidateLanceTonnage(LanceConfiguratorPanel __instance) {
 		ContractOverride contract = __instance.activeContract?.Override;
-		if (!LanceLoadoutUtils.instance.UseArchipelagoTonnageRestrictions(contract))
+		if (!LanceLoadoutTonnageUtils.instance.UseArchipelagoTonnageRestrictions(contract))
 			return;
 
-		int maxLanceTonnage = LanceLoadoutUtils.instance.maxLanceTonnage;
+		int maxLanceTonnage = LanceLoadoutTonnageUtils.instance.maxLanceTonnage;
 		if (maxLanceTonnage < Constants.MAX_LANCE_TONNAGE)
 			__instance.lanceMaxTonnage = maxLanceTonnage;
 
 		for (int i = 0; i < __instance.slotMaxTonnages.Length; ++i) {
-			int slotMaxTonnage = LanceLoadoutUtils.instance.maxMechTonnageBySlot[i];
+			int slotMaxTonnage = LanceLoadoutTonnageUtils.instance.maxMechTonnageBySlot[i];
 			if (slotMaxTonnage < Constants.MAX_MECH_TONNAGE)
 				__instance.slotMaxTonnages[i] = slotMaxTonnage;
 		}

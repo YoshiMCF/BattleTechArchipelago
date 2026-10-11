@@ -7,7 +7,7 @@ using UnityEngine.Assertions;
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
-public static class LanceLoadoutSlotPatches {
+public static class LanceLoadoutSlotTonnagePatches {
 	[HarmonyPatch(typeof(LanceLoadoutSlot), nameof(LanceLoadoutSlot.SetData))]
 	[HarmonyPrefix]
 	public static void SetData(LanceLoadoutSlot __instance, LanceConfiguratorPanel LC, SimGameState sim, DataManager dataManager,
@@ -16,7 +16,7 @@ public static class LanceLoadoutSlotPatches {
 		// bool locked is not used by the game. Instead, the game always calls this function with locked=false,
 		// then later calls each LanceLoadoutSlot.SetLockedData().
 		// See LanceLoadoutUtils.lanceHasLockedSlots.
-		if (!LanceLoadoutUtils.instance.UseArchipelagoTonnageRestrictions(LC.activeContract?.Override))
+		if (!LanceLoadoutTonnageUtils.instance.UseArchipelagoTonnageRestrictions(LC.activeContract?.Override))
 			return;
 
 		int mySlotIndex = -1;
@@ -28,7 +28,7 @@ public static class LanceLoadoutSlotPatches {
 		}
 		Assert.IsTrue(mySlotIndex != -1);
 
-		int apTonnage = LanceLoadoutUtils.instance.maxMechTonnageBySlot[mySlotIndex];
+		int apTonnage = LanceLoadoutTonnageUtils.instance.maxMechTonnageBySlot[mySlotIndex];
 		if (apTonnage < Constants.MAX_MECH_TONNAGE)
 			maxTonnage = apTonnage;
 	}

@@ -22,12 +22,12 @@ public class ItemsHandler : MonoBehaviour {
 	protected List<ItemInfo> _itemQueue = new List<ItemInfo>();
 
 	// Already processed items ids, so we don't process them again
-	// Lock before modifying.
+	// Lock before modifying. TODO lock before saving
 	[JsonProperty]
 	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
 
 	[JsonProperty]
-	public LanceLoadoutUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutUtils();
+	public LanceLoadoutTonnageUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutTonnageUtils();
 
 	static ItemsHandler() {
 		Dictionary<long, Func<ItemsHandler, bool>> itemHandlers = new Dictionary<long, Func<ItemsHandler, bool>>();
