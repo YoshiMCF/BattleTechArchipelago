@@ -17,13 +17,14 @@ public class ItemsHandler : MonoBehaviour {
 	protected static readonly IReadOnlyDictionary<long, Func<ItemsHandler, bool>> _itemHandlers;
 
 	// Received items that need to be handled at the next opportunity
+	// Lock before modifying
 	[JsonProperty]
 	protected List<ItemInfo> _itemQueue = new List<ItemInfo>();
 
 	// Already processed items ids, so we don't process them again
+	// Lock before modifying.
 	[JsonProperty]
 	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
-	public IReadOnlyList<SerializableItemInfo> processedItems {  get { return _processedItems; } }
 
 	[JsonProperty]
 	public LanceLoadoutUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutUtils();
@@ -94,9 +95,11 @@ public class ItemsHandler : MonoBehaviour {
 	}
 
 	public bool HasItem(long itemId) {
-		foreach (SerializableItemInfo itemInfo in _processedItems) {
-			if (itemInfo.ItemId == itemId)
-				return true;
+		lock(_processedItems) {
+			foreach (SerializableItemInfo itemInfo in _processedItems) {
+				if (itemInfo.ItemId == itemId)
+					return true;
+			}
 		}
 		return false;
 	}
