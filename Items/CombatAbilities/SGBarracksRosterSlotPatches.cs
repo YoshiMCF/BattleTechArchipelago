@@ -23,8 +23,8 @@ public static class SGBarracksRosterSlotPatches {
 			if (isAbilityLocked) {
 				__instance.abilities[i].color = Color.gray;
 				BaseDescriptionDef oldDescription = (BaseDescriptionDef)__instance.AbilityReferences[i].defaultStateData.objectValue;
-				BaseDescriptionDef description = new BaseDescriptionDef(oldDescription.Id, $"{oldDescription.Name} LOCKED",
-					"Find this ability to unlock it.", oldDescription.Icon);
+				BaseDescriptionDef description = new BaseDescriptionDef(oldDescription.Id, CombatAbilityUtils.AbilityLockedName(oldDescription.Name),
+					CombatAbilityUtils.AbilityLockedDescription(), oldDescription.Icon);
 				__instance.AbilityReferences[i].SetDefaultStateData(TooltipUtilities.GetStateDataFromObject(description));
 			} else
 				__instance.abilities[i].color = Color.white;
