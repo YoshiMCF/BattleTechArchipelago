@@ -18,8 +18,6 @@ public static class SGBarracksRosterSlotPatches {
 			bool isAbilityLocked = CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(ability.Id, out long apId) &&
 				!ArchipelagoBridge.instance.itemsHandler.HasItem(apId);
 
-			Main.Log.LogDebug($"Refresh of {__instance} with pilot {__instance.pilot.Callsign}, ability {ability.Id} Locked? {isAbilityLocked}");
-
 			if (isAbilityLocked) {
 				__instance.abilities[i].color = Color.gray;
 				BaseDescriptionDef oldDescription = (BaseDescriptionDef)__instance.AbilityReferences[i].defaultStateData.objectValue;
