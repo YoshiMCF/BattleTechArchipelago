@@ -2,6 +2,7 @@
 using Archipelago.Newtonsoft.Json;
 using BattleTech;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -16,15 +17,16 @@ public class ItemsHandler : MonoBehaviour {
 	// Populated automatically using the [ItemHandler(id)] attribute
 	protected static readonly IReadOnlyDictionary<long, Func<ItemsHandler, bool>> _itemHandlers;
 
-	// Received items that need to be handled at the next opportunity
-	// Lock before modifying
-	[JsonProperty]
-	protected List<ItemInfo> _itemQueue = new List<ItemInfo>();
+	// Items are initially received off the main thread. Store them here until we can deal with them on the main thread.
+	private ConcurrentQueue<ItemInfo> _threadedItemQueue = new ConcurrentQueue<ItemInfo>();
 
-	// Already processed items ids, so we don't process them again
-	// Lock before modifying. TODO lock before saving
+	// Received items that have not been awarded yet
 	[JsonProperty]
-	protected List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
+	private List<SerializableItemInfo> _itemQueue = new List<SerializableItemInfo>();
+
+	// Received items that have been processed
+	[JsonProperty]
+	private List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
 
 	[JsonProperty]
 	public LanceLoadoutTonnageUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutTonnageUtils();
@@ -57,49 +59,49 @@ public class ItemsHandler : MonoBehaviour {
 	}
 
 	public void OnItemReceived(ItemInfo item) {
-		lock (_processedItems) {
-			if (_processedItems.Contains(item.ToSerializable()))
-				return;
-		}
-
-		lock (_itemQueue)
-			_itemQueue.Add(item);
+		_threadedItemQueue.Enqueue(item);
 	}
 
 	public void TryHandleItemQueue() {
+		while (_threadedItemQueue.TryDequeue(out ItemInfo item))
+			_itemQueue.Add(item.ToSerializable());
+
+		// Don't even try to process items until the SimGameState is loaded
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
 		if (simGame == null)
 			return;
 
-		lock (_itemQueue) {
-			for (int i = 0; i < _itemQueue.Count; ++i) {
-				ItemInfo item = _itemQueue[i];
+		for (int i = 0; i < _itemQueue.Count; ++i) {
+			SerializableItemInfo item = _itemQueue[i];
 
-				if (!_itemHandlers.TryGetValue(item.ItemId, out Func<ItemsHandler, bool> itemAction)) {
-					Main.Log.LogWarning($"No action found for item id={item.ItemId}, name='{item.ItemName}'");
-					_itemQueue.RemoveAt(i);
-					--i;
-					continue;
-				}
+			if (_processedItems.Contains(item)) {
+				Main.Log.Log($"Already handled {item.ItemName} from {item.LocationName} in {item.LocationGame}. Skipping.");
+				_itemQueue.RemoveAt(i);
+				--i;
+				continue;
+			}
 
-				bool handledAction = itemAction(this);
-				if (handledAction) {
-					Main.Log.Log($"Successfully handled {item.ItemName}");
-					_itemQueue.RemoveAt(i);
-					--i;
-					lock(_processedItems)
-						_processedItems.Add(item.ToSerializable());
-				}
+			if (!_itemHandlers.TryGetValue(item.ItemId, out Func<ItemsHandler, bool> itemAction)) {
+				Main.Log.LogWarning($"No action found for item id={item.ItemId}, name='{item.ItemName}'");
+				_itemQueue.RemoveAt(i);
+				--i;
+				continue;
+			}
+
+			bool handledAction = itemAction(this);
+			if (handledAction) {
+				_itemQueue.RemoveAt(i);
+				--i;
+				_processedItems.Add(item);
+				Main.Log.Log($"Successfully handled {item.ItemName}");
 			}
 		}
 	}
 
 	public bool HasItem(long itemId) {
-		lock(_processedItems) {
-			foreach (SerializableItemInfo itemInfo in _processedItems) {
-				if (itemInfo.ItemId == itemId)
-					return true;
-			}
+		foreach (SerializableItemInfo itemInfo in _processedItems) {
+			if (itemInfo.ItemId == itemId)
+				return true;
 		}
 		return false;
 	}
