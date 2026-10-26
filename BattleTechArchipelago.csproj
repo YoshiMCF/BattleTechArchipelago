@@ -41,7 +41,9 @@
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
     <Copy SourceFiles="mod.json" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
     <Copy SourceFiles="@(DLLs)" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\" />
-    <Copy SourceFiles="ap_logo.svg" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\icons\" />
+    <Copy SourceFiles="ap_logo.svg" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\svg\" />
+    <Copy SourceFiles="ap_logo_bw.png" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\emblem\" />
+    <Copy SourceFiles="ap_logo_bw.png" DestinationFolder="$(BattleTechGameDir)\Mods\$(ProjectName)\sprite\" />
   </Target>
 
   <PropertyGroup>

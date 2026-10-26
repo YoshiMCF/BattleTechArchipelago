@@ -9,4 +9,6 @@ public static class Constants {
 	// Keep in sync with worlds/battletech/data/constants.py
 	public const int MECH_TONNAGE_INCREMENT = 10;
 	public const int LANCE_TONNAGE_INCREMENT = 10;
+
+	public const long DYNAMIC_IDS_PER_TYPE = 100;
 }

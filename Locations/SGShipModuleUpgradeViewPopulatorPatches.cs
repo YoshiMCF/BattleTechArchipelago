@@ -57,7 +57,7 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 	}
 
 	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, ScoutedItemInfo item) {
-		self.SetDetailText($"Awards {item.ItemDisplayName} for {item.Player.Name}");
+		self.SetDetailText($"Awards {item.ItemDisplayName} for {item.Player.Name}.");
 	}
 
 	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, string text) {

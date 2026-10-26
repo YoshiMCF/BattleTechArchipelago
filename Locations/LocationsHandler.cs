@@ -389,15 +389,36 @@ public class LocationsHandler : MonoBehaviour {
 
 	#region Salvage
 	public void CompleteSalvageLocationCheck(long id) {
-		Assert.IsTrue(1000 <= id && id <= 1100);
+		Assert.IsTrue(SalvageUtils.MIN_SALVAGE_ID <= id && id < SalvageUtils.MAX_SALAVGE_ID);
 		if (_checkedLocations.Add(id))
 			ArchipelagoBridge.instance.CompleteLocationCheck(id);
 	}
 
 	public long? GetUnclaimedSalvageId() {
 		// TODO
-		const long TEMP_SALVAGE_ID = 1000;
+		const long TEMP_SALVAGE_ID = SalvageUtils.MIN_SALVAGE_ID;
 		return _checkedLocations.Contains(TEMP_SALVAGE_ID) ? null : TEMP_SALVAGE_ID;
+	}
+	#endregion
+
+	#region Shops
+	public void CompleteShopLocationCheck(long id) {
+		Assert.IsTrue(ShopUtils.MIN_SHOP_LOCATION_ID <= id && id < ShopUtils.MAX_SHOP_LOCATION_ID);
+		if (_checkedLocations.Add(id))
+			ArchipelagoBridge.instance.CompleteLocationCheck(id);
+	}
+
+	public List<long> GetUnclaimedShopLocations(long shopId) {
+		Assert.IsTrue(ShopUtils.MIN_SHOP_LOCATION_ID <= shopId && shopId < ShopUtils.MAX_SHOP_LOCATION_ID);
+
+		List<long> locations = new List<long>();
+		// TODO how many locations per shop?
+		for (long i = 0; i < 3; ++i) {
+			long apId = shopId + i;
+			if (!_checkedLocations.Contains(apId))
+				locations.Add(apId);
+		}
+		return locations;
 	}
 	#endregion
 }

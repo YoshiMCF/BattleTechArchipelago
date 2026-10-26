@@ -10,9 +10,9 @@
 
 	"DependsOn": ["ModTek"],
 	"Manifest": [
-		{
-			"Type": "SVGAsset",
-			"Path": "icons"
-		}
+		{ "Type": "SVGAsset", "Path": "svg" },
+		{ "Type": "Texture2D", "Path": "emblem", "AddToAddendum": "PlayerEmblems" },
+		{ "Type": "Sprite", "Path": "emblem", "AddToAddendum": "PlayerEmblems" },
+		{ "Type": "Sprite", "Path": "sprite" }
 	]
 }

@@ -5,7 +5,7 @@ using HarmonyLib;
 namespace BattleTechArchipelago.Locations;
 
 [HarmonyPatch]
-public static class SimGameStateLocationPatches {
+public static class SimGameStateSalvagePatches {
 	[HarmonyPatch(typeof(SimGameState), nameof(SimGameState.AddArgoUpgrade))]
 	[HarmonyPrefix]
 	public static bool AddArgoUpgrade(SimGameState __instance, ShipModuleUpgrade upgrade) {
@@ -38,19 +38,4 @@ public static class SimGameStateLocationPatches {
 		ArchipelagoBridge.instance.locationsHandler.DoChecks();
 		return false;
 	}
-	/*
-	[HarmonyPatch(typeof(SimGameState), nameof(SimGameState.ApplyEventAction))]
-	[HarmonyPostfix]
-	public static void ApplyEventAction(SimGameResultAction action, object additionalObject) {
-		Main.Log.LogDebug($"Event action {action} ({additionalObject}) applied, starting checks");
-		ArchipelagoBridge.instance.locationsHandler.DoChecks();
-	}
-
-	[HarmonyPatch(typeof(SimGameState), nameof(SimGameState.UpdateMilestones))]
-	[HarmonyPostfix]
-	public static void UpdateMilestones() {
-		Main.Log.LogDebug($"Update milestones called, starting checks");
-		ArchipelagoBridge.instance.locationsHandler.DoChecks();
-	}
-	*/
 }

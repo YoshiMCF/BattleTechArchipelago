@@ -31,6 +31,10 @@ public class ArchipelagoBridge : MonoBehaviour {
 	[JsonProperty]
 	private readonly Dictionary<long, ScoutedItemInfo> _scoutedLocations = new Dictionary<long, ScoutedItemInfo>();
 	public IReadOnlyDictionary<long, ScoutedItemInfo> scoutedLocations { get { return _scoutedLocations; } }
+	// The AP library only supports one scout request in flight at a time. Additional requests get stored here until we hear back.
+	private readonly List<long> _pendingScoutRequestIds = new List<long>();
+	// Scout requests that are currently in flight, for error checking
+	private readonly List<long> _inFlightScoutRequestIds = new List<long>();
 
 	const string GAME_NAME = "BATTLETECH";
 
@@ -41,7 +45,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	[JsonProperty]
 	internal string _password; // internal so RedactPasswordContractResolver can redact it
 
-	private readonly record struct TaskCallback(IAsyncResult task, long locationId, Action<IAsyncResult> onTaskComplete);
+	private readonly record struct TaskCallback(IAsyncResult task, Action<IAsyncResult> onTaskComplete);
 	private readonly List<TaskCallback> _asyncTasks = new List<TaskCallback>();
 
 	public static ArchipelagoBridge Create() {
@@ -106,6 +110,17 @@ public class ArchipelagoBridge : MonoBehaviour {
 	}
 
 	void Update() {
+		if (_inFlightScoutRequestIds.Count == 0 && _pendingScoutRequestIds.Count > 0) {
+			string locStr = string.Join(", ", _pendingScoutRequestIds);
+			Main.Log.Log($"Scouting locations {locStr}");
+
+			Task<Dictionary<long, ScoutedItemInfo>> task = _session.Locations.ScoutLocationsAsync(_pendingScoutRequestIds.ToArray());
+			_asyncTasks.Add(new TaskCallback(task, OnScoutLocationComplete));
+
+			_inFlightScoutRequestIds.AddRange(_pendingScoutRequestIds);
+			_pendingScoutRequestIds.Clear();
+		}
+
 		for (int i = _asyncTasks.Count - 1; i >= 0; --i) {
 			if (_asyncTasks[i].task.IsCompleted) {
 				_asyncTasks[i].onTaskComplete(_asyncTasks[i].task);
@@ -187,28 +202,29 @@ public class ArchipelagoBridge : MonoBehaviour {
 			return;
 		}
 
-		foreach (TaskCallback callback in _asyncTasks) {
-			if (callback.locationId == locationId) {
-				Main.Log.LogDebug($"Already looking for {locationId}");
-				return;
-			}
+		if (_pendingScoutRequestIds.Contains(locationId) || _inFlightScoutRequestIds.Contains(locationId)) {
+			Main.Log.LogWarning($"Already requested scout of {locationId}");
+			return;
 		}
 
-		Main.Log.Log($"Scouting location {locationId}");
-
-		Task<Dictionary<long, ScoutedItemInfo>> task = _session.Locations.ScoutLocationsAsync(locationId);
-		_asyncTasks.Add(new TaskCallback(task, locationId, OnScoutLocationComplete));
+		_pendingScoutRequestIds.Add(locationId);
+		Main.Log.Log($"Queued id {locationId} to be scouted");
 	}
 
 	private void OnScoutLocationComplete(IAsyncResult result) {
+		_inFlightScoutRequestIds.Clear();
+
 		Task<Dictionary<long, ScoutedItemInfo>> task = (Task<Dictionary<long, ScoutedItemInfo>>)result;
+
 		if (task.IsFaulted) {
 			Main.Log.LogException($"Scout location failed", task.Exception);
 			return;
 		}
 
-		foreach (KeyValuePair<long, ScoutedItemInfo> kvp in task.Result)
+		foreach (KeyValuePair<long, ScoutedItemInfo> kvp in task.Result) {
+			Main.Log.Log($"Scout location complete. {kvp.Key} => {kvp.Value.Player.Name} {kvp.Value.ItemDisplayName}");
 			_scoutedLocations.Add(kvp.Key, kvp.Value);
+		}
 	}
 	#endregion
 
@@ -244,8 +260,10 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetStartingLanceTonnage() => GetSlotDataInt("lance_starting_tonnage");
 	public bool AutoScoutArgoLocations() => GetSlotDataBool("auto_scout_argo_locations");
 	public bool AutoScoutSalvageLocations() => GetSlotDataBool("auto_scout_salvage_locations");
+	public bool AutoScoutShopLocations() => GetSlotDataBool("auto_scout_shop_locations");
 	public float GetSalvageDropChance() => GetSlotDataInt("ap_salvage_drop_chance") / 100.0f;
 	public int GetCashRewardAmount() => GetSlotDataInt("cash_reward_amount");
+	public int GetShopLocationCost() => GetSlotDataInt("shop_location_cost");
 	public int GetPilotXPRewardAmount() => GetSlotDataInt("pilot_xp_reward_amount");
 	public int GetMoraleRewardAmount() => GetSlotDataInt("morale_reward_amount");
 	public int GetHighSpiritsRewardDuration() => GetSlotDataInt("high_spirits_reward_duration");

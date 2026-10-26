@@ -3,8 +3,6 @@ using BattleTech;
 using BattleTech.UI;
 using System.Collections;
 using System.Globalization;
-using System.IO;
-using System.Reflection;
 using UnityEngine;
 
 namespace BattleTechArchipelago;
@@ -33,7 +31,7 @@ public class ListElementController_SalvageArchipelagoLocation_NotListView : List
 	}
 
 	public override void SetupLook(InventoryItemElement_NotListView widget) {
-		widget.ItemType = MechLabDraggableItemType.NOT_SET;
+		widget.ItemType = ShopUtils.AP_SHOP_DRAGGABLE_ITEM_TYPE;
 		foreach (GameObject go in widget.masterListOfElements)
 			go.SetActive(false);
 		foreach (GameObject go in widget.gearSalvageElements)
@@ -59,8 +57,7 @@ public class ListElementController_SalvageArchipelagoLocation_NotListView : List
 		}
 
 		widget.SetIconNotImageActive(true);
-		SVGImporter.SVGAsset svg = dataManager.SVGCache.GetAsset(Main.AP_ICON_NAME);
-		widget.icon.vectorGraphics = svg;
+		widget.icon.vectorGraphics = dataManager.SVGCache.GetAsset(Main.AP_ICON_NAME);
 		RefreshItemColor(widget);
 		RefreshQuantity(widget);
 	}

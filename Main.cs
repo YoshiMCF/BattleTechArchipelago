@@ -13,6 +13,7 @@ namespace BattleTechArchipelago;
 public static class Main {
 	// Thanks to Torvosaure on the AP Discord
 	public static readonly string AP_ICON_NAME = "ap_logo";
+	public static readonly string AP_ICON_BW_NAME = "ap_logo_bw";
 
 	// TODO change to LogLevel.Log in release for 1.0.0
 	public static readonly ILog Log = Logger.GetLogger(nameof(BattleTechArchipelago), LogLevel.Debug);
@@ -34,15 +35,16 @@ public static class Main {
 		Harmony.CreateAndPatchAll(typeof(Main));
 	}
 
-	public static void LoadAPLogo() {
-		string dir = Path.GetDirectoryName(typeof(Main).Assembly.Location);
-		string logoPath = Path.Combine(dir, "ap_logo.svg");
-
-		Log.Log($"Loading AP logo {logoPath}");
+	public static void LoadAPIcons() {
+		Log.Log("Loading AP icons");
 
 		LoadRequest loadRequest = UnityGameInstance.BattleTechGame.DataManager.CreateLoadRequest();
 		loadRequest.AddLoadRequest<SVGAsset>(BattleTechResourceType.SVGAsset, AP_ICON_NAME, callback: null);
 		loadRequest.ProcessRequests();
+	}
+
+	public static void LogStack(LogLevel logLevel = LogLevel.Debug) {
+		Log.LogAtLevel(logLevel, new System.Diagnostics.StackTrace(skipFrames: 1));
 	}
 
 	[HarmonyPatch(typeof(VersionInfo), nameof(VersionInfo.GetReleaseVersion))]
