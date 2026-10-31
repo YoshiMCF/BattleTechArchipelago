@@ -29,8 +29,8 @@ public class ArchipelagoBridge : MonoBehaviour {
 	[JsonProperty]
 	private Dictionary<string, object> _slotData;
 	[JsonProperty]
-	private readonly Dictionary<long, ScoutedItemInfo> _scoutedLocations = new Dictionary<long, ScoutedItemInfo>();
-	public IReadOnlyDictionary<long, ScoutedItemInfo> scoutedLocations { get { return _scoutedLocations; } }
+	private readonly Dictionary<long, SerializableItemInfo> _scoutedLocations = new Dictionary<long, SerializableItemInfo>();
+	public IReadOnlyDictionary<long, SerializableItemInfo> scoutedLocations { get { return _scoutedLocations; } }
 	// The AP library only supports one scout request in flight at a time. Additional requests get stored here until we hear back.
 	private readonly List<long> _pendingScoutRequestIds = new List<long>();
 	// Scout requests that are currently in flight, for error checking
@@ -223,7 +223,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 
 		foreach (KeyValuePair<long, ScoutedItemInfo> kvp in task.Result) {
 			Main.Log.Log($"Scout location complete. {kvp.Key} => {kvp.Value.Player.Name} {kvp.Value.ItemDisplayName}");
-			_scoutedLocations.Add(kvp.Key, kvp.Value);
+			_scoutedLocations.Add(kvp.Key, kvp.Value.ToSerializable());
 		}
 	}
 	#endregion

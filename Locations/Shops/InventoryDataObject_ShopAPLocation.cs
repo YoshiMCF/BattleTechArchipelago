@@ -68,7 +68,7 @@ public class InventoryDataObject_ShopAPLocation : InventoryDataObject_SHOP {
 	public override string GetName() {
 		// TODO different name if disconnected
 		if (ArchipelagoBridge.instance.AutoScoutShopLocations()) {
-			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item))
+			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item))
 				return item.ItemDisplayName;
 			else
 				return "Loading...";
@@ -81,12 +81,15 @@ public class InventoryDataObject_ShopAPLocation : InventoryDataObject_SHOP {
 		return otherController.shopDefItem != null && otherController.shopDefItem.ID == shopDefItem.ID;
 	}
 
-	public override void RefreshInfo() => RefreshInfoOnWidget(ItemWidget);
+	public override void RefreshInfo() {
+		if (ItemWidget != null)
+			RefreshInfoOnWidget(ItemWidget);
+	}
 
 	public override void RefreshInfoOnWidget(InventoryItemElement widget) {
 		// TODO different name if disconnected
 		if (ArchipelagoBridge.instance.AutoScoutShopLocations()) {
-			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item)) {
+			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item)) {
 				widget.itemName.SetText(item.ItemDisplayName);
 				widget.manufacturerName.SetText(item.Player.Name);
 			} else {

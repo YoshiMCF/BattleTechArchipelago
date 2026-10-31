@@ -43,7 +43,7 @@ public class ListElementController_SalvageArchipelagoLocation_NotListView : List
 
 	public override void RefreshInfoOnWidget(InventoryItemElement_NotListView widget) {
 		if (ArchipelagoBridge.instance.AutoScoutSalvageLocations() || _isConfirmed) {
-			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item)) {
+			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item)) {
 				widget.itemName.SetText(item.ItemDisplayName);
 				widget.manufacturerName.SetText(item.Player.Name);
 			} else {
@@ -71,7 +71,7 @@ public class ListElementController_SalvageArchipelagoLocation_NotListView : List
 	// Tiebreaker to use when sorting, after salvageDef.ComponentType
 	// See MechLabInventoryWidget.SortBy_SalvageTypeThenName() -> SortBy_Name
 	public override string GetName() {
-		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item))
+		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item))
 			return item.ItemDisplayName;
 		return "";
 	}

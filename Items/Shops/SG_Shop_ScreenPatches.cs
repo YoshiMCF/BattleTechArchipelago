@@ -52,7 +52,7 @@ public static class SG_Shop_ScreenPatches {
 		//this.GearDetailPanel.FillInData(inventoryDataObject_SHOP.componentDef);
 		// TODO different message if disconnected
 		SG_Shop_GearDetailPanel gearPanel = __instance.GearDetailPanel;
-		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(apItem.id, out ScoutedItemInfo scoutedItem)) {
+		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(apItem.id, out SerializableItemInfo scoutedItem)) {
 			gearPanel.DescriptionText.SetText($"Awards {scoutedItem.ItemDisplayName} for {scoutedItem.Player.Name}.");
 		} else if (ArchipelagoBridge.instance.AutoScoutShopLocations()) {
 			gearPanel.DescriptionText.SetText($"Loading, please wait");
@@ -86,7 +86,7 @@ public static class SG_Shop_ScreenPatches {
 
 	public static IEnumerator WaitForScoutLocation(SG_Shop_Screen self, InventoryItemElement item) {
 		InventoryDataObject_ShopAPLocation apItem = (InventoryDataObject_ShopAPLocation)item.controller;
-		ScoutedItemInfo scoutedItem = null;
+		SerializableItemInfo scoutedItem = null;
 		do {
 			yield return null;
 		} while (!ArchipelagoBridge.instance.scoutedLocations.TryGetValue(apItem.id, out scoutedItem) && self.selectedController == apItem);

@@ -36,7 +36,7 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 		bool shouldShowItem = ArchipelagoBridge.instance.AutoScoutArgoLocations() ||
 			ArchipelagoBridge.instance.locationsHandler.IsArgoResearchComplete(id);
 		if (shouldShowItem) {
-			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out ScoutedItemInfo item)) {
+			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item)) {
 				__instance.SetDetailText($"Awarded {item.ItemDisplayName} for {item.Player.Name}");
 			} else {
 				// TODO different message if disconnected
@@ -49,14 +49,14 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 	}
 
 	private static IEnumerator WaitForScoutLocation(SGShipModuleUpgradeViewPopulator self, long id) {
-		ScoutedItemInfo item = null;
+		SerializableItemInfo item = null;
 		do {
 			yield return null;
 		} while (!ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out item));
 		self.SetDetailText(item);
 	}
 
-	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, ScoutedItemInfo item) {
+	private static void SetDetailText(this SGShipModuleUpgradeViewPopulator self, SerializableItemInfo item) {
 		self.SetDetailText($"Awards {item.ItemDisplayName} for {item.Player.Name}.");
 	}
 
