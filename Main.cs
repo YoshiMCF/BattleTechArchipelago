@@ -33,6 +33,11 @@ public static class Main {
 
 		// run a specific patch found in a class which wasn't annotated with HarmonyPatch and therefore wasn't applied earlier
 		Harmony.CreateAndPatchAll(typeof(Main));
+
+#if DEBUG
+		// Debug hack to verify large lists of ids
+		Harmony.CreateAndPatchAll(typeof(ShopUnlockableItemData));
+#endif
 	}
 
 	public static void LoadAPIcons() {

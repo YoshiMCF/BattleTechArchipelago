@@ -168,6 +168,77 @@ public class ItemsHandler : MonoBehaviour {
 	}
 	#endregion
 
+	#region Items for sale
+	private bool AddItemsForSale(long apId) {
+		StarSystem system = UnityGameInstance.BattleTechGame.Simulation.CurSystem;
+		if (system != null && ShopUtils.GetAPShopId(system.Def).HasValue)
+			ShopUtils.AddItemsForSale(system.FactionShop, apId);
+
+		return true;
+	}
+
+	public const long LIGHT_MECHS_FOR_SALE = 200;
+	[ItemHandler(LIGHT_MECHS_FOR_SALE)]
+	public bool AddLightMechsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MEDIUM_MECHS_FOR_SALE = 201;
+	[ItemHandler(MEDIUM_MECHS_FOR_SALE)]
+	public bool AddMediumMechsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long HEAVY_MECHS_FOR_SALE = 202;
+	[ItemHandler(HEAVY_MECHS_FOR_SALE)]
+	public bool AddHeavyMechsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long ASSAULT_MECHS_FOR_SALE = 203;
+	[ItemHandler(ASSAULT_MECHS_FOR_SALE)]
+	public bool AddAssaultMechsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long ROYAL_MECHS_FOR_SALE = 204;
+	[ItemHandler(ROYAL_MECHS_FOR_SALE)]
+	public bool AddRoyalMechsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long ENERGY_WEAPONS_FOR_SALE = 205;
+	[ItemHandler(ENERGY_WEAPONS_FOR_SALE)]
+	public bool AddEnergyWeaponsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISSILE_WEAPONS_FOR_SALE = 206;
+	[ItemHandler(MISSILE_WEAPONS_FOR_SALE)]
+	public bool AddMissileWeaponsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long BALLISTIC_WEAPONS_FOR_SALE = 207;
+	[ItemHandler(BALLISTIC_WEAPONS_FOR_SALE)]
+	public bool AddBallisticWeaponsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long SUPPORT_WEAPONS_FOR_SALE = 208;
+	[ItemHandler(SUPPORT_WEAPONS_FOR_SALE)]
+	public bool AddSupportWeaponsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISC_WEAPONS_FOR_SALE = 209;
+	[ItemHandler(MISC_WEAPONS_FOR_SALE)]
+	public bool AddMiscWeaponsForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MELEE_EQUIPMENT_FOR_SALE = 210;
+	[ItemHandler(MELEE_EQUIPMENT_FOR_SALE )]
+	public bool AddMeleeEquipmentForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long COOLING_EQUIPMENT_FOR_SALE = 211;
+	[ItemHandler(COOLING_EQUIPMENT_FOR_SALE )]
+	public bool AddCoolingEquipmentForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISC_EQUIPMENT_FOR_SALE = 212;
+	[ItemHandler(MISC_EQUIPMENT_FOR_SALE )]
+	public bool AddMiscEquipmentForSale() => AddItemsForSale(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long FIRST_ITEM_FOR_SALE_AP_ID = LIGHT_MECHS_FOR_SALE;
+	public const long LAST_ITEM_FOR_SALE_AP_ID = MISC_EQUIPMENT_FOR_SALE;
+	public IEnumerable<long> GetAllItemForSaleAPIds() {
+		foreach (SerializableItemInfo item in _processedItems) {
+			if (FIRST_ITEM_FOR_SALE_AP_ID <= item.ItemId && item.ItemId <= LAST_ITEM_FOR_SALE_AP_ID)
+				yield return item.ItemId;
+		}
+	}
+	#endregion
+
 	#region Ship and pilot upgrades
 	[ItemHandler(400)]
 	public bool AddMorale() {

@@ -50,7 +50,12 @@ public static class ShopItemPatches {
 			return;
 		}
 
-		List<long> locationIds = ArchipelagoBridge.instance.locationsHandler.GetUnclaimedShopLocations(shopAPId.Value);
+		__instance.AddPurchasableLocations(shopAPId.Value);
+		ShopUtils.AddItemsForSale(__instance);
+	}
+
+	public static void AddPurchasableLocations(this Shop self, long shopAPId) {
+		List<long> locationIds = ArchipelagoBridge.instance.locationsHandler.GetUnclaimedShopLocations(shopAPId);
 		List<ShopDefItem> items = new List<ShopDefItem>(locationIds.Count);
 		foreach (long itemAPId in locationIds) {
 			string idStr = itemAPId.ToString(CultureInfo.InvariantCulture);
@@ -61,6 +66,6 @@ public static class ShopItemPatches {
 		}
 		// See Shop.OnItemsCollected. InsertShopDefItem handles combining quantities, including infinite items.
 		// No need to check for duplicates, the initial implementation starts with a call to Clear().
-		__instance.Sim.ItemCollectionResultGen.InsertShopDefItem(items, __instance.ActiveInventory);
+		self.Sim.ItemCollectionResultGen.InsertShopDefItem(items, self.ActiveInventory);
 	}
 }

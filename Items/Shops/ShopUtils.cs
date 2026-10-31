@@ -1,6 +1,8 @@
 ﻿
 using BattleTech;
+using BattleTech.Data;
 using System.Collections.Generic;
+using UnityEngine.Assertions;
 
 namespace BattleTechArchipelago;
 
@@ -25,6 +27,7 @@ public static class ShopUtils {
 	public const ComponentType AP_SHOP_COMPONENT_TYPE = ComponentType.Special;
 	public const MechLabDraggableItemType AP_SHOP_DRAGGABLE_ITEM_TYPE = MechLabDraggableItemType.NOT_SET;
 	public const Shop.ShopType AP_SHOP_TYPE = Shop.ShopType.Faction;
+	public const int AMMO_BOXES_PER_ITEM = 2;
 
 	public static readonly long MIN_SHOP_LOCATION_ID;
 	public static readonly long MAX_SHOP_LOCATION_ID;
@@ -48,4 +51,51 @@ public static class ShopUtils {
 			return result;
 		return null;
 	}
+
+	public static void AddItemsForSale(Shop shop) {
+		List<ShopDefItem> items = new List<ShopDefItem>();
+		foreach (long apId in ArchipelagoBridge.instance.itemsHandler.GetAllItemForSaleAPIds())
+			foreach (ShopDefItem item in CreateRandomItems(apId))
+				items.Add(item);
+
+		shop.Sim.ItemCollectionResultGen.InsertShopDefItem(items, shop.ActiveInventory);
+	}
+
+	public static void AddItemsForSale(Shop shop, long apId) {
+		List<ShopDefItem> items = new List<ShopDefItem>();
+		foreach (ShopDefItem item in CreateRandomItems(apId))
+			items.Add(item);
+
+		shop.Sim.ItemCollectionResultGen.InsertShopDefItem(items, shop.ActiveInventory);
+	}
+
+	public static IEnumerable<ShopDefItem> CreateRandomItems(long apItemId) {
+		if (!ShopUnlockableItemData.SHOP_UNLOCKS_BY_AP_ID.TryGetValue(apItemId, out ShopUnlockableItemData.BTIdsTypesAndCount btItems)) {
+			Main.Log.LogError($"No item list for AP item id {apItemId}");
+			yield break;
+		}
+
+		DataManager dm = UnityGameInstance.BattleTechGame.DataManager;
+
+		for (int i = 0; i < btItems.count; ++i) {
+			ShopUnlockableItemData.BTIdAndType btItem = btItems.btIdsAndTypes[UnityEngine.Random.Range(0, btItems.btIdsAndTypes.Length)];
+			Main.Log.Log($"Created random item with BT id {btItem.id}, type {btItem.type} from AP id {apItemId}");
+
+			if (btItem.type == ShopItemType.Weapon) {
+				if (dm.WeaponDefs.TryGet(btItem.id, out WeaponDef weaponDef)) {
+					string ammoBoxId = weaponDef.AmmoCategoryToAmmoBoxId;
+					if (!string.IsNullOrEmpty(ammoBoxId) && weaponDef.StartingAmmoCapacity == 0) {
+						Main.Log.Log($"  Created corresponding ammo {ammoBoxId} x{AMMO_BOXES_PER_ITEM}");
+						yield return new ShopDefItem(ammoBoxId, ShopItemType.AmmunitionBox, DiscountModifier: 1.0f, Count: AMMO_BOXES_PER_ITEM,
+							IsInfinite: false, IsDamaged: false, SellCost: 0);
+					}
+				} else
+					throw new System.Exception($"Weapon id {btItem.id} is not loaded"); // Shop.GetItemDescription assumes everything is loaded
+			}
+
+			yield return new ShopDefItem(btItem.id, btItem.type, DiscountModifier: 1.0f, Count: 1, IsInfinite: false, IsDamaged: false, SellCost: 0);
+		}
+	}
+
+
 }
