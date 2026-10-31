@@ -8,6 +8,7 @@ using UnityEngine.Assertions;
 namespace BattleTechArchipelago;
 
 // ShopDefs and ItemCollectionDefs are awkward and overkill for my purposes.
+[HarmonyPatch]
 public static class ShopUnlockableItemData {
 	public readonly record struct BTIdAndType(string id, ShopItemType type);
 	private static readonly BTIdAndType[] LIGHT_MECH_IDS = {

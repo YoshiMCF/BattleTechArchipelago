@@ -1,6 +1,8 @@
 ﻿using Archipelago.MultiClient.Net.Models;
 using Archipelago.Newtonsoft.Json;
 using BattleTech;
+using BattleTech.UI;
+using HBS;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -237,6 +239,66 @@ public class ItemsHandler : MonoBehaviour {
 				yield return item.ItemId;
 		}
 	}
+	#endregion
+
+	#region Item caches
+	private bool AddItemCache(long apId) {
+		SimGameState simState = UnityGameInstance.BattleTechGame.Simulation;
+		// from SimGameInterruptManager.CouldDisplay() // TODO don't handle any items in these states?
+		bool canShowCache = (!simState.TravelManager?.InTransition ?? false) &&
+			(!simState.ConversationManager?.IsOn ?? false) &&
+			!simState.VideoPlayerActive &&
+			(!simState.CharacterCreation?.isActiveAndEnabled ?? false) &&
+			simState.Credits == null &&
+			!simState.Saving &&
+			(!simState.RoomManager?.MechBayRoom?.mechLabOpen ?? false) &&
+			(!simState.InterruptQueue?.IsFaderOn ?? false) &&
+			(!simState.InterruptQueue?.IsOpen ?? false) &&
+			(!simState.InterruptQueue?.HasQueue ?? false) &&
+			UnityGameInstance.BattleTechGame.Combat == null;
+
+		if (canShowCache) {
+			//simState.InterruptQueue.QueueRewardsPopup(apId.ToString());
+			APRewardsPopupEntry entry = new APRewardsPopupEntry(apId);
+			simState.InterruptQueue.AddInterrupt(entry);
+			Main.Log.LogDebug($"Added interrupt queue entry for {apId}");
+		}
+
+		return canShowCache;
+	}
+
+	public const long ENERGY_WEAPON_CACHE_ID = 300;
+	[ItemHandler(ENERGY_WEAPON_CACHE_ID)]
+	public bool AddEnergyWeaponCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISSILE_WEAPON_CACHE_ID = 301;
+	[ItemHandler(MISSILE_WEAPON_CACHE_ID)]
+	public bool AddMissileWeaponCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long BALLISTIC_WEAPON_CACHE_ID = 302;
+	[ItemHandler(BALLISTIC_WEAPON_CACHE_ID)]
+	public bool AddBallisticWeaponCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long SUPPORT_WEAPON_CACHE_ID = 303;
+	[ItemHandler(SUPPORT_WEAPON_CACHE_ID)]
+	public bool AddSupportWeaponCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISC_WEAPON_CACHE_ID = 304;
+	[ItemHandler(MISC_WEAPON_CACHE_ID)]
+	public bool AddMiscWeaponCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MELEE_EQUIPMENT_CACHE_ID = 305;
+	[ItemHandler(MELEE_EQUIPMENT_CACHE_ID)]
+	public bool AddMeleeEquipmentCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long COOLING_EQUIPMENT_CACHE_ID = 306;
+	[ItemHandler(COOLING_EQUIPMENT_CACHE_ID)]
+	public bool AddCoolingEquipmentCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
+	public const long MISC_EQUIPMENT_CACHE_ID = 307;
+	[ItemHandler(MISC_EQUIPMENT_CACHE_ID)]
+	public bool AddMiscEquipmentCache() => AddItemCache(MethodBase.GetCurrentMethod().GetCustomAttribute<ItemHandlerAttribute>().id);
+
 	#endregion
 
 	#region Ship and pilot upgrades

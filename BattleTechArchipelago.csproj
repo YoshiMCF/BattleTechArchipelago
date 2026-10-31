@@ -113,6 +113,8 @@
     <Reference Include="UnityEngine.TextRenderingModule" />
     <Reference Include="UnityEngine.UI" />
     <Reference Include="Assembly-CSharp-firstpass" /> <!-- SVGs -->
+	<Reference Include="DOTween" />
+	<Reference Include="DOTweenPro" />
   </ItemGroup>
 
   <ItemGroup>
