@@ -66,7 +66,6 @@ public class InventoryDataObject_ShopAPLocation : InventoryDataObject_SHOP {
 	}
 
 	public override string GetName() {
-		// TODO different name if disconnected
 		if (ArchipelagoBridge.instance.AutoScoutShopLocations()) {
 			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item))
 				return item.ItemDisplayName;
@@ -87,7 +86,6 @@ public class InventoryDataObject_ShopAPLocation : InventoryDataObject_SHOP {
 	}
 
 	public override void RefreshInfoOnWidget(InventoryItemElement widget) {
-		// TODO different name if disconnected
 		if (ArchipelagoBridge.instance.AutoScoutShopLocations()) {
 			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item)) {
 				widget.itemName.SetText(item.ItemDisplayName);

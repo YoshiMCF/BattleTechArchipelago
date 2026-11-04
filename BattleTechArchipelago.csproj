@@ -80,7 +80,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <Reference Include="Archipelago.MultiClient.Net">
+	<Reference Include="Archipelago.MultiClient.Net">
+		<!-- Use release net45 -->
       <HintPath>lib\Archipelago.MultiClient.Net.dll</HintPath>
     </Reference>
     <Reference Include="Archipelago.Newtonsoft.Json">

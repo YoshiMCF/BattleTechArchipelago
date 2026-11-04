@@ -39,7 +39,6 @@ public static class SGShipModuleUpgradeViewPopulatorPatches {
 			if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(id, out SerializableItemInfo item)) {
 				__instance.SetDetailText($"Awarded {item.ItemDisplayName} for {item.Player.Name}");
 			} else {
-				// TODO different message if disconnected
 				__instance.SetDetailText("Loading, please wait");
 				ArchipelagoBridge.instance.ScoutLocation(id);
 				__instance.StartCoroutine(WaitForScoutLocation(__instance, id));

@@ -1,8 +1,6 @@
 ﻿using Archipelago.MultiClient.Net.Models;
 using Archipelago.Newtonsoft.Json;
 using BattleTech;
-using BattleTech.UI;
-using HBS;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -20,15 +18,15 @@ public class ItemsHandler : MonoBehaviour {
 	protected static readonly IReadOnlyDictionary<long, Func<ItemsHandler, bool>> _itemHandlers;
 
 	// Items are initially received off the main thread. Store them here until we can deal with them on the main thread.
-	private ConcurrentQueue<ItemInfo> _threadedItemQueue = new ConcurrentQueue<ItemInfo>();
+	private ConcurrentQueue<IndexedItemInfo> _threadedItemQueue = new ConcurrentQueue<IndexedItemInfo>();
 
 	// Received items that have not been awarded yet
 	[JsonProperty]
-	private List<SerializableItemInfo> _itemQueue = new List<SerializableItemInfo>();
+	private List<IndexedItemInfo> _itemQueue = new List<IndexedItemInfo>();
 
 	// Received items that have been processed
 	[JsonProperty]
-	private List<SerializableItemInfo> _processedItems = new List<SerializableItemInfo>();
+	private List<IndexedItemInfo> _processedItems = new List<IndexedItemInfo>();
 
 	[JsonProperty]
 	public LanceLoadoutTonnageUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutTonnageUtils();
@@ -60,13 +58,13 @@ public class ItemsHandler : MonoBehaviour {
 		TryHandleItemQueue();
 	}
 
-	public void OnItemReceived(ItemInfo item) {
-		_threadedItemQueue.Enqueue(item);
+	public void OnItemReceived(ItemInfo item, int index) {
+		_threadedItemQueue.Enqueue(new IndexedItemInfo(item, index));
 	}
 
 	public void TryHandleItemQueue() {
-		while (_threadedItemQueue.TryDequeue(out ItemInfo item))
-			_itemQueue.Add(item.ToSerializable());
+		while (_threadedItemQueue.TryDequeue(out IndexedItemInfo item))
+			_itemQueue.Add(item);
 
 		// Don't even try to process items until the SimGameState is loaded
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
@@ -74,17 +72,18 @@ public class ItemsHandler : MonoBehaviour {
 			return;
 
 		for (int i = 0; i < _itemQueue.Count; ++i) {
-			SerializableItemInfo item = _itemQueue[i];
+			IndexedItemInfo item = _itemQueue[i];
+			Main.Log.LogDebug($"Attempting to process {item.itemDisplayName} from {item.locationDisplayName}, slot {item.playerSlot}");
 
 			if (_processedItems.Contains(item)) {
-				Main.Log.Log($"Already handled {item.ItemName} from {item.LocationName} in {item.LocationGame}. Skipping.");
+				Main.Log.Log($"Already handled {item.itemDisplayName} from {item.locationDisplayName} in {item.locationGame}, slot {item.playerSlot}. Skipping.");
 				_itemQueue.RemoveAt(i);
 				--i;
 				continue;
 			}
 
-			if (!_itemHandlers.TryGetValue(item.ItemId, out Func<ItemsHandler, bool> itemAction)) {
-				Main.Log.LogWarning($"No action found for item id={item.ItemId}, name='{item.ItemName}'");
+			if (!_itemHandlers.TryGetValue(item.itemId, out Func<ItemsHandler, bool> itemAction)) {
+				Main.Log.LogWarning($"No action found for item id={item.itemId}, name='{item.itemDisplayName}'");
 				_itemQueue.RemoveAt(i);
 				--i;
 				continue;
@@ -95,14 +94,14 @@ public class ItemsHandler : MonoBehaviour {
 				_itemQueue.RemoveAt(i);
 				--i;
 				_processedItems.Add(item);
-				Main.Log.Log($"Successfully handled {item.ItemName}");
+				Main.Log.Log($"Successfully handled {item.itemDisplayName}");
 			}
 		}
 	}
 
 	public bool HasItem(long itemId) {
-		foreach (SerializableItemInfo itemInfo in _processedItems) {
-			if (itemInfo.ItemId == itemId)
+		foreach (IndexedItemInfo itemInfo in _processedItems) {
+			if (itemInfo.itemId == itemId)
 				return true;
 		}
 		return false;
@@ -234,9 +233,9 @@ public class ItemsHandler : MonoBehaviour {
 	public const long FIRST_ITEM_FOR_SALE_AP_ID = LIGHT_MECHS_FOR_SALE;
 	public const long LAST_ITEM_FOR_SALE_AP_ID = MISC_EQUIPMENT_FOR_SALE;
 	public IEnumerable<long> GetAllItemForSaleAPIds() {
-		foreach (SerializableItemInfo item in _processedItems) {
-			if (FIRST_ITEM_FOR_SALE_AP_ID <= item.ItemId && item.ItemId <= LAST_ITEM_FOR_SALE_AP_ID)
-				yield return item.ItemId;
+		foreach (IndexedItemInfo item in _processedItems) {
+			if (FIRST_ITEM_FOR_SALE_AP_ID <= item.itemId && item.itemId <= LAST_ITEM_FOR_SALE_AP_ID)
+				yield return item.itemId;
 		}
 	}
 	#endregion
@@ -244,7 +243,7 @@ public class ItemsHandler : MonoBehaviour {
 	#region Item caches
 	private bool AddItemCache(long apId) {
 		SimGameState simState = UnityGameInstance.BattleTechGame.Simulation;
-		// from SimGameInterruptManager.CouldDisplay() // TODO don't handle any items in these states?
+		// from SimGameInterruptManager.CouldDisplay()
 		bool canShowCache = (!simState.TravelManager?.InTransition ?? false) &&
 			(!simState.ConversationManager?.IsOn ?? false) &&
 			!simState.VideoPlayerActive &&

@@ -13,6 +13,9 @@ using System.Reflection;
 using System.Globalization;
 using UnityEngine;
 using System.Threading.Tasks;
+using Archipelago.MultiClient.Net.Packets;
+using System.Net.WebSockets;
+using BattleTech;
 
 namespace BattleTechArchipelago;
 
@@ -48,12 +51,28 @@ public class ArchipelagoBridge : MonoBehaviour {
 	private readonly record struct TaskCallback(IAsyncResult task, Action<IAsyncResult> onTaskComplete);
 	private readonly List<TaskCallback> _asyncTasks = new List<TaskCallback>();
 
+	private const int MAX_RECONNECT_BACKOFF_POWER = 3;
+	private static readonly float MIN_RECONNECT_TIMESPAN_SECONDS = 60.0f / (Mathf.Pow(2.0f, MAX_RECONNECT_BACKOFF_POWER));
+	private DateTime _lastReconnectAttemptTimestamp; // Don't use Time.realtimeSinceStartup, that doesn't run while minimized
+	private int _reconnectAttemptCount;
+	private ConnectionNotification _connectionNotification;
+	private bool _isLoggedIn;
+	public bool isConnected {  get { return _session.Socket.Connected && _isLoggedIn; } }
+
+	static ArchipelagoBridge() {
+		// Archipelago.MultiClient.Net.ArchipelagoSession.ArchipelagoConnectionTimeoutInSeconds is 4
+		// Make sure we give at least enough time to connect and login
+		Assert.IsTrue(MIN_RECONNECT_TIMESPAN_SECONDS > 4.0f * 2.0f);
+	}
+
 	public static ArchipelagoBridge Create() {
-		GameObject go = new GameObject(nameof(BattleTechArchipelago), [typeof(ArchipelagoBridge), typeof(ItemsHandler), typeof(LocationsHandler)]);
+		GameObject go = new GameObject(nameof(BattleTechArchipelago),
+			[typeof(ArchipelagoBridge), typeof(ItemsHandler), typeof(LocationsHandler), typeof(ConnectionNotification)]);
 		DontDestroyOnLoad(go);
 		instance = go.GetComponent<ArchipelagoBridge>();
 		instance.itemsHandler = go.GetComponent<ItemsHandler>();
 		instance.locationsHandler = go.GetComponent<LocationsHandler>();
+		instance._connectionNotification = go.GetComponent<ConnectionNotification>();
 		return instance;
 	}
 
@@ -77,13 +96,20 @@ public class ArchipelagoBridge : MonoBehaviour {
 		Main.Log.Log($"Connecting and logging in as {username}");
 
 		LoginResult result = bridge._session.TryConnectAndLogin(GAME_NAME, username, ItemsHandlingFlags.AllItems, password: password);
-		Main.Log.Log(result.Successful ? "Login succeeded" : "Login failed");
 
 		if (result.Successful) {
+			Main.Log.Log("Login succeeded");
+			bridge._isLoggedIn = true;
 			bridge.GetSlotData();
 			bridge.itemsHandler.SetupInitialState();
-		} else
+			bridge._lastReconnectAttemptTimestamp = DateTime.Now;
+			bridge._reconnectAttemptCount = 0;
+			bridge._connectionNotification.connectionStatus = ConnectionStatus.Connected;
+		} else {
+			string[] errors = ((LoginFailure)result).Errors;
+			Main.Log.Log($"Login failed: {string.Join(" ", errors)}");
 			Destroy(bridge.gameObject);
+		}
 
 		return result.Successful;
 	}
@@ -92,25 +118,40 @@ public class ArchipelagoBridge : MonoBehaviour {
 		Main.Log.Log($"Creating session from savegame {_uri}");
 
 		_session = ArchipelagoSessionFactory.CreateSession(_uri);
-		if (_session == null)
+		if (_session == null) {
 			Main.Log.LogError($"Failed to create Archipelago session");
-		else
-			SubscribeToArchipelagoCallbacks();
+			locationsHandler.OnDeserializationComplete();
+			return;
+		}
+
+		SubscribeToArchipelagoCallbacks();
 
 		Main.Log.Log($"Reconnecting and logging in as {_username}");
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password);
 
-		if (result.Successful)
+		if (result.Successful) {
+			Main.Log.Log($"Login succeeded");
+			_isLoggedIn = true;
 			GetSlotData();
 
-		Main.Log.Log(result.Successful ? "Reconnect succeeded" : "Reconnect failed");
-		// TODO periodically check if we're still connected and if not, reconnect?
+			// Locations may have been completed then saved while offline
+			long[] checkedLocations = new long[locationsHandler.checkedLocations.Count];
+			locationsHandler.checkedLocations.CopyTo(checkedLocations);
+			_session.Locations.CompleteLocationChecks(checkedLocations);
+		} else {
+			string[] errors = ((LoginFailure)result).Errors;
+			Main.Log.Log($"Login failed: {string.Join(" ", errors)}");
+		}
+
+		_lastReconnectAttemptTimestamp = DateTime.Now;
+		_reconnectAttemptCount = 0;
+		_connectionNotification.connectionStatus = ConnectionStatus.Connected;
 
 		locationsHandler.OnDeserializationComplete();
 	}
 
 	void Update() {
-		if (_inFlightScoutRequestIds.Count == 0 && _pendingScoutRequestIds.Count > 0) {
+		if (isConnected && _inFlightScoutRequestIds.Count == 0 && _pendingScoutRequestIds.Count > 0) {
 			string locStr = string.Join(", ", _pendingScoutRequestIds);
 			Main.Log.Log($"Scouting locations {locStr}");
 
@@ -126,6 +167,90 @@ public class ArchipelagoBridge : MonoBehaviour {
 				_asyncTasks[i].onTaskComplete(_asyncTasks[i].task);
 				_asyncTasks.RemoveAt(i);
 			}
+		}
+
+		CheckConnectionStatus();
+	}
+
+	private void CheckConnectionStatus() {
+		if (isConnected)
+			return;
+
+		_isLoggedIn = false;
+
+		if (_connectionNotification.connectionStatus == ConnectionStatus.Connected)
+			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
+		if (GetTimeUntilReconnect() <= 0.0f)
+			TryReconnect();
+	}
+
+	public float GetTimeUntilReconnect() {
+		DateTime nextReconnectTimestamp = _lastReconnectAttemptTimestamp + TimeSpan.FromSeconds(
+			MIN_RECONNECT_TIMESPAN_SECONDS * Mathf.Pow(2.0f, Mathf.Min(_reconnectAttemptCount, MAX_RECONNECT_BACKOFF_POWER)));
+
+		return (float)(nextReconnectTimestamp - DateTime.Now).TotalSeconds;
+	}
+
+	public void TryReconnect() {
+		_lastReconnectAttemptTimestamp = DateTime.Now;
+		++_reconnectAttemptCount;
+
+		Main.Log.Log($"Attempting to reconnect at {_lastReconnectAttemptTimestamp}, attempt {_reconnectAttemptCount}");
+
+		// Websockets cannot be reused, so a whole new session must be created.
+		_session = ArchipelagoSessionFactory.CreateSession(_uri);
+		if (_session == null) {
+			Main.Log.LogError($"Failed to create Archipelago session");
+			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
+			return;
+		}
+
+		SubscribeToArchipelagoCallbacks();
+
+		Main.Log.Log($"Reconnecting and logging in as {_username}");
+		_asyncTasks.Add(new TaskCallback(_session.ConnectAsync(), OnConnectAsyncComplete));
+
+		_connectionNotification.connectionStatus = ConnectionStatus.Connecting;
+	}
+
+	private void OnConnectAsyncComplete(IAsyncResult result) {
+		Task<RoomInfoPacket> task = (Task<RoomInfoPacket>)result;
+		if (task.IsFaulted || task.IsCanceled) {
+			Main.Log.LogException($"Reconnect failed", task.Exception);
+			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
+			return;
+		}
+
+		Main.Log.Log($"Reconnect successful, attempting to login");
+		_asyncTasks.Add(new TaskCallback(_session.LoginAsync(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password),
+			OnLoginAsyncComplete));
+
+		_connectionNotification.connectionStatus = ConnectionStatus.LoggingIn;
+	}
+
+	private void OnLoginAsyncComplete(IAsyncResult result) {
+		Task<LoginResult> task = (Task<LoginResult>)result;
+		if (task.IsFaulted || task.IsCanceled) {
+			Main.Log.LogException($"Relogin failed", task.Exception);
+			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
+			return;
+		}
+
+		if (task.Result.Successful) {
+			Main.Log.Log($"Relogin succeeded");
+			_isLoggedIn = true;
+			long[] checkedLocations = new long[locationsHandler.checkedLocations.Count];
+			locationsHandler.checkedLocations.CopyTo(checkedLocations);
+			_session.Locations.CompleteLocationChecks(checkedLocations);
+
+			_pendingScoutRequestIds.AddRange(_inFlightScoutRequestIds);
+			_inFlightScoutRequestIds.Clear();
+
+			_connectionNotification.connectionStatus = ConnectionStatus.Connected;
+		} else {
+			string[] errors = ((LoginFailure)task.Result).Errors;
+			Main.Log.Log($"Relogin failed: {string.Join(" ", errors)}");
+			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
 		}
 	}
 
@@ -152,7 +277,23 @@ public class ArchipelagoBridge : MonoBehaviour {
 		_session.MessageLog.OnMessageReceived += OnMessageReceived;
 	}
 
+	const int MAX_RECENT_EXCEPTIONS = 4;
+	private List<Exception> _recentSocketExceptions = new List<Exception>(MAX_RECENT_EXCEPTIONS);
 	private void OnErrorReceived(Exception e, string message) {
+		if (e is WebSocketException)
+			// Probably not recoverable without reconnecting.
+			_isLoggedIn = false;
+
+		foreach (Exception recentException in _recentSocketExceptions) {
+			if (recentException.Message == e.Message && recentException.StackTrace == e.StackTrace) {
+				Main.Log.LogWarning($"Error received: {message}\n(same stack trace as above)");
+				return;
+			}
+		}
+
+		while (_recentSocketExceptions.Count >= MAX_RECENT_EXCEPTIONS)
+			_recentSocketExceptions.RemoveAt(0);
+		_recentSocketExceptions.Add(e);
 		Main.Log.LogWarning($"Error received: {message}\n{e}");
 	}
 
@@ -166,6 +307,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	}
 
 	private void OnSocketClosed(string reason) {
+		_isLoggedIn = false;
 		Main.Log.Log($"Socket closed: {reason}");
 	}
 
@@ -174,10 +316,12 @@ public class ArchipelagoBridge : MonoBehaviour {
 	}
 
 	private void OnItemReceived(ReceivedItemsHelper items) {
+		int index = items.Index;
 		ItemInfo item = items.DequeueItem();
-		Main.Log.Log($"Received item: {item.ItemName}");
 
-		itemsHandler.OnItemReceived(item);
+		Main.Log.Log($"Received item {index}: {item.ItemName}");
+
+		itemsHandler.OnItemReceived(item, index);
 	}
 
 	private void OnCheckedLocationsUpdated(ReadOnlyCollection<long> newCheckedLocations) {
@@ -193,7 +337,8 @@ public class ArchipelagoBridge : MonoBehaviour {
 	#region Locations
 	public void CompleteLocationCheck(long locationId) {
 		Main.Log.Log($"Completed location check: {locationId}");
-		_session.Locations.CompleteLocationChecks(locationId);
+		if (isConnected)
+			_session.Locations.CompleteLocationChecks(locationId);
 	}
 
 	public void ScoutLocation(long locationId) {

@@ -17,7 +17,7 @@ public class LocationsHandler : MonoBehaviour {
 
 	// Locations that have been checked and no longer need to be checked again
 	[JsonProperty]
-	protected HashSet<long> _checkedLocations = new HashSet<long>();
+	public HashSet<long> checkedLocations = new HashSet<long>();
 
 	static LocationsHandler() {
 		Dictionary<long, Func<LocationsHandler, bool>> locationHandlers = new Dictionary<long, Func<LocationsHandler, bool>>();
@@ -49,12 +49,12 @@ public class LocationsHandler : MonoBehaviour {
 			return;
 
 		foreach (KeyValuePair<long, Func<LocationsHandler, bool>> kvp in _locationHandlers) {
-			if (_checkedLocations.Contains(kvp.Key))
+			if (checkedLocations.Contains(kvp.Key))
 				continue;
 
 			if (kvp.Value(this)) {
 				ArchipelagoBridge.instance.CompleteLocationCheck(kvp.Key);
-				_checkedLocations.Add(kvp.Key);
+				checkedLocations.Add(kvp.Key);
 			}
 		}
 	}
@@ -390,21 +390,21 @@ public class LocationsHandler : MonoBehaviour {
 	#region Salvage
 	public void CompleteSalvageLocationCheck(long id) {
 		Assert.IsTrue(SalvageUtils.MIN_SALVAGE_ID <= id && id < SalvageUtils.MAX_SALAVGE_ID);
-		if (_checkedLocations.Add(id))
+		if (checkedLocations.Add(id))
 			ArchipelagoBridge.instance.CompleteLocationCheck(id);
 	}
 
 	public long? GetUnclaimedSalvageId() {
 		// TODO
 		const long TEMP_SALVAGE_ID = SalvageUtils.MIN_SALVAGE_ID;
-		return _checkedLocations.Contains(TEMP_SALVAGE_ID) ? null : TEMP_SALVAGE_ID;
+		return checkedLocations.Contains(TEMP_SALVAGE_ID) ? null : TEMP_SALVAGE_ID;
 	}
 	#endregion
 
 	#region Shops
 	public void CompleteShopLocationCheck(long id) {
 		Assert.IsTrue(ShopUtils.MIN_SHOP_LOCATION_ID <= id && id < ShopUtils.MAX_SHOP_LOCATION_ID);
-		if (_checkedLocations.Add(id))
+		if (checkedLocations.Add(id))
 			ArchipelagoBridge.instance.CompleteLocationCheck(id);
 	}
 
@@ -415,7 +415,7 @@ public class LocationsHandler : MonoBehaviour {
 		// TODO how many locations per shop?
 		for (long i = 0; i < 3; ++i) {
 			long apId = shopId + i;
-			if (!_checkedLocations.Contains(apId))
+			if (!checkedLocations.Contains(apId))
 				locations.Add(apId);
 		}
 		return locations;

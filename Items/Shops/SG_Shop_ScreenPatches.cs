@@ -50,7 +50,6 @@ public static class SG_Shop_ScreenPatches {
 		__instance.FullMechDescriptionObject.SetActive(false);
 
 		//this.GearDetailPanel.FillInData(inventoryDataObject_SHOP.componentDef);
-		// TODO different message if disconnected
 		SG_Shop_GearDetailPanel gearPanel = __instance.GearDetailPanel;
 		if (ArchipelagoBridge.instance.scoutedLocations.TryGetValue(apItem.id, out SerializableItemInfo scoutedItem)) {
 			gearPanel.DescriptionText.SetText($"Awards {scoutedItem.ItemDisplayName} for {scoutedItem.Player.Name}.");

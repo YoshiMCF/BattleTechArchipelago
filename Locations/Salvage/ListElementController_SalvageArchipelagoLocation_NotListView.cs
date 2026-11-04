@@ -47,7 +47,6 @@ public class ListElementController_SalvageArchipelagoLocation_NotListView : List
 				widget.itemName.SetText(item.ItemDisplayName);
 				widget.manufacturerName.SetText(item.Player.Name);
 			} else {
-				// TODO different message if disconnected
 				widget.itemName.SetText("Loading...");
 				widget.manufacturerName.SetText("Archipelago");
 			}
