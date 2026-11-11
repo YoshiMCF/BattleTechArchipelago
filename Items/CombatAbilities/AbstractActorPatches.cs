@@ -16,6 +16,22 @@ public static class AbstractActorPatches {
 		__result *= __instance.HasAbility(ItemsHandler.JUMP_JETS_ITEM_ID) ? 1 : 0;
 	}
 
+	// Can't do this in AmmunitionBox.InitStats because AmmunitionBox.parent.team is not yet assigned
+	[HarmonyPatch(typeof(AbstractActor), nameof(AbstractActor.AddToTeam))]
+	[HarmonyPostfix]
+	public static void AddToTeam(AbstractActor __instance, Team team) {
+		Main.Log.LogDebug($"Adding {__instance.DisplayName} to {team.DisplayName}");
+		if (team.IsLocalPlayer) {
+			foreach (AmmunitionBox ammoBox in __instance.ammoBoxes) {
+				int newCapacity = ArchipelagoBridge.instance.itemsHandler.GetAmmoBinCapacity(ammoBox.AmmoCapacity);
+				Main.Log.LogDebug($"\tSetting {ammoBox.Name}.ammo to {newCapacity}");
+
+				ammoBox.statCollection.Set("CurrentAmmo", newCapacity);
+				ammoBox.statCollection.Set("AmmoCapacity", newCapacity);
+			}
+		}
+	}
+
 	// TODO test all of these
 	/*
 	[HarmonyPatch(typeof(AbstractActor), nameof(AbstractActor.OffensivePushCost), MethodType.Getter)]

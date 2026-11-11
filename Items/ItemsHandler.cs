@@ -107,6 +107,15 @@ public class ItemsHandler : MonoBehaviour {
 		return false;
 	}
 
+	public int GetItemCount(long itemId) {
+		int count = 0;
+		foreach (IndexedItemInfo itemInfo in _processedItems) {
+			if (itemInfo.itemId == itemId)
+				++count;
+		}
+		return count;
+	}
+
 	#region Tonnage
 	[ItemHandler(1)]
 	public bool IncreaseMechSlot1Tonnage() {
@@ -640,5 +649,17 @@ public class ItemsHandler : MonoBehaviour {
 	public const long MASTER_TACTICIAN_ITEM_ID = 510;
 	[ItemHandler(MASTER_TACTICIAN_ITEM_ID)]
 	public bool UnlockMasterTactician() => true;
+	#endregion
+
+	#region Progressive passives
+	public const long AMMO_BIN_CAPACITY_ITEM_ID = 603;
+	[ItemHandler(AMMO_BIN_CAPACITY_ITEM_ID)]
+	public bool AddAmmoBinCapacity() => true;
+
+	public int GetAmmoBinCapacity(int defaultCapacity) {
+		int upgradeCount = GetItemCount(AMMO_BIN_CAPACITY_ITEM_ID);
+		return Mathf.CeilToInt(defaultCapacity *
+			(Constants.MIN_AMMO_CAPACITY_MULTIPLIER + upgradeCount * Constants.AMMO_CAPACITY_MULTIPLIER_PER_UPGRADE));
+	}
 	#endregion
 }

@@ -11,4 +11,7 @@ public static class Constants {
 	public const int LANCE_TONNAGE_INCREMENT = 10;
 
 	public const long DYNAMIC_IDS_PER_TYPE = 100;
+
+	public const float MIN_AMMO_CAPACITY_MULTIPLIER = 0.5f;
+	public const float AMMO_CAPACITY_MULTIPLIER_PER_UPGRADE = 0.25f;
 }
