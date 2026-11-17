@@ -73,7 +73,6 @@ public class ItemsHandler : MonoBehaviour {
 
 		for (int i = 0; i < _itemQueue.Count; ++i) {
 			IndexedItemInfo item = _itemQueue[i];
-			Main.Log.LogDebug($"Attempting to process {item.itemDisplayName} from {item.locationDisplayName}, slot {item.playerSlot}");
 
 			if (_processedItems.Contains(item)) {
 				Main.Log.Log($"Already handled {item.itemDisplayName} from {item.locationDisplayName} in {item.locationGame}, slot {item.playerSlot}. Skipping.");
@@ -94,7 +93,7 @@ public class ItemsHandler : MonoBehaviour {
 				_itemQueue.RemoveAt(i);
 				--i;
 				_processedItems.Add(item);
-				Main.Log.Log($"Successfully handled {item.itemDisplayName}");
+				Main.Log.Log($"Successfully handled {item.itemDisplayName} from {item.locationDisplayName} in {item.locationGame}, slot {item.playerSlot}");
 			}
 		}
 	}
@@ -649,6 +648,13 @@ public class ItemsHandler : MonoBehaviour {
 	public const long MASTER_TACTICIAN_ITEM_ID = 510;
 	[ItemHandler(MASTER_TACTICIAN_ITEM_ID)]
 	public bool UnlockMasterTactician() => true;
+
+	public float GetBulwarkDamageReduction() {
+		int bulwarkItemCount = GetItemCount(BULWARK_ITEM_ID);
+		if (bulwarkItemCount == 0)
+			return 0.0f;
+		return Constants.BASE_BULWARK_DAMAGE_REDUCTION + (bulwarkItemCount - 1) * Constants.ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM;
+	}
 	#endregion
 
 	#region Progressive passives

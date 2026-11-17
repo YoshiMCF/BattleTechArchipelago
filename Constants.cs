@@ -12,6 +12,12 @@ public static class Constants {
 
 	public const long DYNAMIC_IDS_PER_TYPE = 100;
 
+	public const float COVER_OR_GUARDED_DAMAGE_REDUCTION = 0.2f;
+	public const float DEFAULT_GLANCING_DAMAGE_MULTIPLIER = 0.6f;
+	public const float DEFAULT_INEFFECTIVE_DAMAGE_MULTIPLIER = 0.4f;
+	public const float BASE_BULWARK_DAMAGE_REDUCTION = 0.1f;
+	public const float ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM = 0.05f;
+
 	public const float MIN_AMMO_CAPACITY_MULTIPLIER = 0.5f;
 	public const float AMMO_CAPACITY_MULTIPLIER_PER_UPGRADE = 0.25f;
 }

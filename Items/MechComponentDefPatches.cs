@@ -10,10 +10,10 @@ public static class MechComponentDefPatches {
 	[HarmonyPostfix]
 	public static void GetDescription(MechComponentDef __instance, DescriptionDef __result) {
 		AmmunitionBoxDef ammoBox = __instance as AmmunitionBoxDef;
-		if (ammoBox == null)
+		if (ammoBox == null || __result == null)
 			return;
 
-		// This gets called from the title screen while prewarming assets
+		// This gets called from the title screen while loading into a game, before APBridge is created
 		ItemsHandler itemsHandler = ArchipelagoBridge.instance?.itemsHandler;
 		if (itemsHandler == null)
 			return;
