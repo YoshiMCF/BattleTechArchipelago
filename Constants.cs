@@ -12,6 +12,10 @@ public static class Constants {
 
 	public const long DYNAMIC_IDS_PER_TYPE = 100;
 
+	// Precision Shot and Vigilance
+	public const int BASE_RESOLVE_ABILITY_COST_MODIFIER = 10;
+	public const int RESOLVE_ABILITY_COST_REDUCTION_PER_ITEM = 5;
+
 	public const float COVER_OR_GUARDED_DAMAGE_REDUCTION = 0.2f;
 	public const float DEFAULT_GLANCING_DAMAGE_MULTIPLIER = 0.6f;
 	public const float DEFAULT_INEFFECTIVE_DAMAGE_MULTIPLIER = 0.4f;

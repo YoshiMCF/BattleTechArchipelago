@@ -649,10 +649,24 @@ public class ItemsHandler : MonoBehaviour {
 	[ItemHandler(MASTER_TACTICIAN_ITEM_ID)]
 	public bool UnlockMasterTactician() => true;
 
+	public int GetPrecisionShotCostModifier() {
+		int precisionShotItemCount = GetItemCount(PRECISION_SHOT_ITEM_ID);
+		if (precisionShotItemCount == 0)
+			return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER;
+		return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER - (precisionShotItemCount - 1) * Constants.RESOLVE_ABILITY_COST_REDUCTION_PER_ITEM;
+	}
+
+	public int GetVigilanceCostModifier() {
+		int vigilanceItemCount = GetItemCount(VIGILANCE_ITEM_ID);
+		if (vigilanceItemCount == 0)
+			return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER;
+		return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER - (vigilanceItemCount - 1) * Constants.RESOLVE_ABILITY_COST_REDUCTION_PER_ITEM;
+	}
+
 	public float GetBulwarkDamageReduction() {
 		int bulwarkItemCount = GetItemCount(BULWARK_ITEM_ID);
 		if (bulwarkItemCount == 0)
-			return 0.0f;
+			return Constants.BASE_BULWARK_DAMAGE_REDUCTION;
 		return Constants.BASE_BULWARK_DAMAGE_REDUCTION + (bulwarkItemCount - 1) * Constants.ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM;
 	}
 	#endregion
