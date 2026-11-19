@@ -3,7 +3,7 @@
 namespace BattleTechArchipelago;
 
 public static class CombatAbilityUtils {
-	public static Dictionary<string, long> BTAbilityIDsToAPIDs = new Dictionary<string, long> {
+	public static IReadOnlyDictionary<string, long> BTAbilityIDsToAPIDs = new Dictionary<string, long> {
 		{ "AbilityDefG5", ItemsHandler.MULTI_TARGET_ITEM_ID },
 		{ "AbilityDefG8", ItemsHandler.BREACHING_SHOT_ITEM_ID },
 		{ "AbilityDefGu5", ItemsHandler.BULWARK_ITEM_ID },

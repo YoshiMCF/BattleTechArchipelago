@@ -22,6 +22,9 @@ public static class Constants {
 	public const float BASE_BULWARK_DAMAGE_REDUCTION = 0.1f;
 	public const float ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM = 0.05f;
 
+	public const int DEFAULT_SENSOR_LOCK_IMPAIRED_STACKS = 2;
+	public const int DEFAULT_SENSOR_LOCK_PIPS_STRIPPED = 2;
+
 	public const float MIN_AMMO_CAPACITY_MULTIPLIER = 0.5f;
 	public const float AMMO_CAPACITY_MULTIPLIER_PER_UPGRADE = 0.25f;
 }

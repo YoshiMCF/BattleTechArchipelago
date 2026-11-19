@@ -669,6 +669,14 @@ public class ItemsHandler : MonoBehaviour {
 			return Constants.BASE_BULWARK_DAMAGE_REDUCTION;
 		return Constants.BASE_BULWARK_DAMAGE_REDUCTION + (bulwarkItemCount - 1) * Constants.ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM;
 	}
+
+	public int GetSensorLockImpairedStacks() {
+		return GetItemCount(SENSOR_LOCK_ITEM_ID);
+	}
+
+	public int GetSensorLockPipsStripped() {
+		return GetItemCount(SENSOR_LOCK_ITEM_ID);
+	}
 	#endregion
 
 	#region Progressive passives
