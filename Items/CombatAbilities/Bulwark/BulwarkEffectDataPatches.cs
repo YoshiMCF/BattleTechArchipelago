@@ -14,7 +14,8 @@ public static class BulwarkEffectDataPatches {
 		if (itemsHandler == null)
 			return;
 
-		if (__result.Description.Id == "AbilityDefGu5")
+		if (__result.Description.Id != null && CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(__result.Description.Id, out long apId) &&
+				apId == ItemsHandler.BULWARK_ITEM_ID)
 			__result.Description.Details = BulwarkAbilityDefPatches.GetDetails();
 	}
 
@@ -26,7 +27,8 @@ public static class BulwarkEffectDataPatches {
 		if (itemsHandler == null)
 			return;
 
-		if (__instance.Description.Id == "AbilityDefGu5")
+		if (__instance.Description.Id != null && CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(__instance.Description.Id, out long apId) &&
+				apId == ItemsHandler.BULWARK_ITEM_ID)
 			__instance.Description.Details = BulwarkAbilityDefPatches.GetDetails();
 	}
 }

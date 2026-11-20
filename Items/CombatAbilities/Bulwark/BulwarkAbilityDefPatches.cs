@@ -31,7 +31,8 @@ public static class BulwarkAbilityDefPatches {
 		if (__result == null)
 			return;
 
-		if (__result.Id == "AbilityDefGu5")
+		if (__result.Id != null && CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(__result.Id, out long apId) &&
+				apId == ItemsHandler.BULWARK_ITEM_ID)
 			__result.Details = GetDetails();
 	}
 }
