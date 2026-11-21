@@ -85,8 +85,11 @@ public static class CombatGameStatePatches {
 		if (lastProcessedAPItemIndex != ArchipelagoBridge.instance.itemsHandler.GetLastProcessedItemIndex())
 			CacheAPCombatConstants();
 
-		bool useAPSourceConstants = CombatAbilityUtils.abilitySource != null && CombatAbilityUtils.abilitySource.team.IsLocalPlayer;
-		bool useAPTargetConstants = CombatAbilityUtils.abilityTarget != null && CombatAbilityUtils.abilityTarget.team.IsLocalPlayer;
+		AbstractActor source = ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource;
+		AbstractActor target = ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget;
+
+		bool useAPSourceConstants = source != null && source.team.IsLocalPlayer;
+		bool useAPTargetConstants = target != null && target.team.IsLocalPlayer;
 
 		if (useAPSourceConstants && useAPTargetConstants)
 			__result = apSourceAndTargetCombatConstants; // Mortar shooting yourself

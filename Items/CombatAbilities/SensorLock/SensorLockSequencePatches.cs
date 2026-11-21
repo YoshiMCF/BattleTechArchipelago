@@ -8,7 +8,7 @@ public static class SensorLockSequencePatches {
 	[HarmonyPatch(typeof(SensorLockSequence), nameof(SensorLockSequence.FireWave))]
 	[HarmonyPrefix]
 	public static void FireWavePrefix(SensorLockSequence __instance) {
-		CombatAbilityUtils.abilitySource = __instance.owningActor;
+		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource = __instance.owningActor;
 	}
 
 	// FireWave is a whole long thing.
@@ -19,6 +19,6 @@ public static class SensorLockSequencePatches {
 	[HarmonyPatch(typeof(SensorLockSequence), nameof(SensorLockSequence.FireWave))]
 	[HarmonyPostfix]
 	public static void FireWavePostfix(SensorLockSequence __instance) {
-		CombatAbilityUtils.abilitySource = null;
+		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource = null;
 	}
 }

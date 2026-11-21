@@ -13,7 +13,7 @@ namespace BattleTechArchipelago;
 [JsonObject(MemberSerialization.OptIn)]
 public class ItemsHandler : MonoBehaviour {
 
-	// int itemId -> what to do when that item is received from the AP server
+	// long itemId -> what to do when that item is received from the AP server
 	// Populated automatically using the [ItemHandler(id)] attribute
 	protected static readonly IReadOnlyDictionary<long, Func<ItemsHandler, bool>> _itemHandlers;
 
@@ -28,8 +28,8 @@ public class ItemsHandler : MonoBehaviour {
 	[JsonProperty]
 	private List<IndexedItemInfo> _processedItems = new List<IndexedItemInfo>();
 
-	[JsonProperty]
-	public LanceLoadoutTonnageUtils lanceLoadoutUtils { get; init; } = new LanceLoadoutTonnageUtils();
+	public LanceLoadoutTonnageUtils lanceLoadoutUtils { get; } = new LanceLoadoutTonnageUtils();
+	public CombatAbilityUtils combatAbilityUtils { get; } = new CombatAbilityUtils();
 
 	static ItemsHandler() {
 		Dictionary<long, Func<ItemsHandler, bool>> itemHandlers = new Dictionary<long, Func<ItemsHandler, bool>>();

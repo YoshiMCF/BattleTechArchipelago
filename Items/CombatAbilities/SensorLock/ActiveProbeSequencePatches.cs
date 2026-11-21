@@ -8,7 +8,7 @@ public static class ActiveProbeSequencePatches {
 	[HarmonyPatch(typeof(ActiveProbeSequence), nameof(ActiveProbeSequence.FireWave))]
 	[HarmonyPrefix]
 	public static void FireWavePrefix(ActiveProbeSequence __instance) {
-		CombatAbilityUtils.abilitySource = __instance.owningActor;
+		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource = __instance.owningActor;
 	}
 
 	// FireWave is a whole long thing.
@@ -19,6 +19,6 @@ public static class ActiveProbeSequencePatches {
 	[HarmonyPatch(typeof(ActiveProbeSequence), nameof(ActiveProbeSequence.FireWave))]
 	[HarmonyPostfix]
 	public static void FireWavePostfix(ActiveProbeSequence __instance) {
-		CombatAbilityUtils.abilitySource = null;
+		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource = null;
 	}
 }

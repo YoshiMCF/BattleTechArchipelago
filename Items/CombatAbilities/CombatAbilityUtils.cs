@@ -5,7 +5,7 @@ using UnityEngine.Assertions;
 
 namespace BattleTechArchipelago;
 
-public static class CombatAbilityUtils {
+public class CombatAbilityUtils {
 	public static IReadOnlyDictionary<string, long> BTAbilityIDsToAPIDs = new Dictionary<string, long> {
 		{ "AbilityDefG5", ItemsHandler.MULTI_TARGET_ITEM_ID },
 		{ "AbilityDefG8", ItemsHandler.BREACHING_SHOT_ITEM_ID },
@@ -20,27 +20,6 @@ public static class CombatAbilityUtils {
 	public static string AbilityLockedName(string AbilityName) => $"{AbilityName} LOCKED";
 
 	public static string AbilityLockedDescription() => "Find this ability to unlock it.";
-
-	// Can't patch certain constants such as CombatGameConstants.CombatResolutionConstants.GlancingBlowDamageMultipler directly
-	// because they're fields, not properties.
-	public static AbstractActor abilitySource {
-		get;
-		set {
-			if (value != null)
-				Assert.IsNull(field);
-
-			field = value;
-		}
-	} = null;
-	public static AbstractActor abilityTarget {
-		get;
-		set {
-			if (value != null)
-				Assert.IsNull(field);
-
-			field = value;
-		}
-	} = null;
 
 	private static readonly string BULWARK_DETAILS = "PASSIVE: COVER and GUARDED states both provide {0}% damage reduction rather than 20% damage " +
 		"reduction. COVER and GUARDED together provide {1}% damage reduction.";
@@ -62,4 +41,26 @@ public static class CombatAbilityUtils {
 		int impairedStacks = itemsHandler.GetSensorLockImpairedStacks();
 		return string.Format(SENSOR_LOCK_DETAILS, pipsStripped, impairedStacks);
 	}
+
+	// Can't patch certain constants such as CombatGameConstants.CombatResolutionConstants.GlancingBlowDamageMultipler directly
+	// because they're fields, not properties.
+	// Keep track of an ability's source and/or target while CombatGameConstants are accessed to determine if we need to override any constants.
+	public AbstractActor abilitySource {
+		get;
+		set {
+			if (value != null)
+				Assert.IsNull(field);
+
+			field = value;
+		}
+	} = null;
+	public AbstractActor abilityTarget {
+		get;
+		set {
+			if (value != null)
+				Assert.IsNull(field);
+
+			field = value;
+		}
+	} = null;
 }
