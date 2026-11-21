@@ -10,8 +10,6 @@ public static class BulwarkAbilityDefPatches {
 		"reduction. COVER and GUARDED together provide {1}% damage reduction.";
 	public static string GetDetails() {
 		float bulwarkDR = ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
-		if (bulwarkDR == 0.0f)
-			bulwarkDR = Constants.BASE_BULWARK_DAMAGE_REDUCTION;
 		float guardLevelTwoDR = Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION + bulwarkDR;
 		float guardLevelThreeDR = (Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION * 2.0f) + bulwarkDR;
 

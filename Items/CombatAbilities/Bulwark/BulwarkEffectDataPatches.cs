@@ -19,7 +19,6 @@ public static class BulwarkEffectDataPatches {
 			__result.Description.Details = BulwarkAbilityDefPatches.GetDetails();
 	}
 
-
 	[HarmonyPatch(typeof(EffectData), nameof(EffectData.LoadComplete))]
 	[HarmonyPostfix]
 	public static void LoadComplete(EffectData __instance) {

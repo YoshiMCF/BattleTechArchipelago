@@ -650,32 +650,31 @@ public class ItemsHandler : MonoBehaviour {
 	public bool UnlockMasterTactician() => true;
 
 	public int GetPrecisionShotCostModifier() {
-		int precisionShotItemCount = GetItemCount(PRECISION_SHOT_ITEM_ID);
-		if (precisionShotItemCount == 0)
-			return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER;
+		int precisionShotItemCount = Mathf.Max(GetItemCount(PRECISION_SHOT_ITEM_ID), 1);
 		return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER - (precisionShotItemCount - 1) * Constants.RESOLVE_ABILITY_COST_REDUCTION_PER_ITEM;
 	}
 
 	public int GetVigilanceCostModifier() {
-		int vigilanceItemCount = GetItemCount(VIGILANCE_ITEM_ID);
-		if (vigilanceItemCount == 0)
-			return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER;
+		int vigilanceItemCount = Mathf.Max(GetItemCount(VIGILANCE_ITEM_ID), 1);
 		return Constants.BASE_RESOLVE_ABILITY_COST_MODIFIER - (vigilanceItemCount - 1) * Constants.RESOLVE_ABILITY_COST_REDUCTION_PER_ITEM;
 	}
 
 	public float GetBulwarkDamageReduction() {
-		int bulwarkItemCount = GetItemCount(BULWARK_ITEM_ID);
-		if (bulwarkItemCount == 0)
-			return Constants.BASE_BULWARK_DAMAGE_REDUCTION;
+		int bulwarkItemCount = Mathf.Max(GetItemCount(BULWARK_ITEM_ID), 1);
 		return Constants.BASE_BULWARK_DAMAGE_REDUCTION + (bulwarkItemCount - 1) * Constants.ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM;
 	}
 
 	public int GetSensorLockImpairedStacks() {
-		return GetItemCount(SENSOR_LOCK_ITEM_ID);
+		return Mathf.Max(GetItemCount(SENSOR_LOCK_ITEM_ID), 1);
 	}
 
 	public int GetSensorLockPipsStripped() {
-		return GetItemCount(SENSOR_LOCK_ITEM_ID);
+		return Mathf.Max(GetItemCount(SENSOR_LOCK_ITEM_ID), 1);
+	}
+
+	public int GetCoolantVentHeatReduction() {
+		int coolantVentItemCount = Mathf.Max(GetItemCount(COOLANT_VENT_ITEM_ID), 1);
+		return Constants.BASE_COOLANT_VENT_HEAT_REDUCTION + (coolantVentItemCount - 1) * Constants.ADDITIONAL_COOLANT_VENT_HEAT_REDOUCTION_PER_ITEM;
 	}
 	#endregion
 
