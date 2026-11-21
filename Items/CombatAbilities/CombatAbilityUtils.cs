@@ -1,4 +1,6 @@
-﻿using BattleTech;
+﻿//#define STORE_STACK_TRACES // This kills the framerate during AI turns
+
+using BattleTech;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Assertions;
@@ -42,25 +44,69 @@ public class CombatAbilityUtils {
 		return string.Format(SENSOR_LOCK_DETAILS, pipsStripped, impairedStacks);
 	}
 
+	private static readonly string COOLANT_VENT_EFFECT_DETAILS = "Remove {0} extra heat.";
+	public static string GetCoolantVentEffectAPDetails() {
+		int heatRemoved = ArchipelagoBridge.instance.itemsHandler.GetCoolantVentHeatReduction();
+		return string.Format(COOLANT_VENT_EFFECT_DETAILS, heatRemoved);
+	}
+
+	private static readonly string COOLANT_VENT_ABILITY_DETAILS = "ACTION: This unit will remove {0} extra heat this round. For the next three " +
+		"rounds, this unit will gain an extra 8 heat. There is a 4 round cooldown.";
+	public static string GetCoolantVentAbilityAPDetails() {
+		int heatRemoved = ArchipelagoBridge.instance.itemsHandler.GetCoolantVentHeatReduction();
+		return string.Format(COOLANT_VENT_ABILITY_DETAILS, heatRemoved);
+	}
+
 	// Can't patch certain constants such as CombatGameConstants.CombatResolutionConstants.GlancingBlowDamageMultipler directly
 	// because they're fields, not properties.
 	// Keep track of an ability's source and/or target while CombatGameConstants are accessed to determine if we need to override any constants.
+	// The AI's DamagePerShotPredicted can try out multiple different things, so we need to keep a stack of sources and targets.
+
+	private readonly record struct ActorAndStackTrace(AbstractActor actor, System.Diagnostics.StackTrace stack);
+	private System.Diagnostics.StackTrace GetStackTrace() {
+#if STORE_STACK_TRACES
+		return new System.Diagnostics.StackTrace(skipFrames: 1);
+#else
+		return null;
+#endif
+	}
+	private Stack<ActorAndStackTrace> _abilitySources = new Stack<ActorAndStackTrace>();
+
+	public void PushAbilitySource(AbstractActor actor) {
+		Assert.IsNotNull(actor, $"Cannot push null source actor\n{GetStackTrace()}");
+		_abilitySources.Push(new ActorAndStackTrace(actor, GetStackTrace()));
+	}
+
+	public void PopAbilitySource(AbstractActor actor) {
+		Assert.IsNotNull(actor, $"Cannont pop null source actor\n{GetStackTrace()}");
+		ActorAndStackTrace popped = _abilitySources.Pop();
+		Assert.AreEqual(popped.actor, actor, $"Pop source mismatch. Stack has {popped.actor.DisplayName}, popping {actor.DisplayName}\n" +
+			$"Pushed from {popped.stack}\nPopped from {GetStackTrace()}");
+	}
+
 	public AbstractActor abilitySource {
-		get;
-		set {
-			if (value != null)
-				Assert.IsNull(field);
-
-			field = value;
+		get {
+			return _abilitySources.TryPeek(out ActorAndStackTrace result) ? result.actor : null;
 		}
-	} = null;
+	}
+
+	private Stack<ActorAndStackTrace> _abilityTargets = new Stack<ActorAndStackTrace>();
+
+	public void PushAbilityTarget(AbstractActor actor) {
+		Assert.IsNotNull(actor, $"Cannot push null target actor\n{GetStackTrace()}");
+		_abilityTargets.Push(new ActorAndStackTrace(actor, GetStackTrace()));
+	}
+
+	public void PopAbilityTarget(AbstractActor actor) {
+		Assert.IsNotNull(actor, $"Cannont pop null target actor\n{GetStackTrace()}");
+		ActorAndStackTrace popped = _abilityTargets.Pop();
+		Assert.AreEqual(popped.actor, actor, $"Pop target mismatch. Stack has {popped.actor.DisplayName}, popping {actor.DisplayName}\n" +
+			$"Pushed from {popped.stack}\nPopped from {GetStackTrace()}");
+	}
+
 	public AbstractActor abilityTarget {
-		get;
-		set {
-			if (value != null)
-				Assert.IsNull(field);
-
-			field = value;
+		get {
+			return _abilityTargets.TryPeek(out ActorAndStackTrace result) ? result.actor : null;
 		}
-	} = null;
+	}
 }

@@ -9,7 +9,8 @@ public static class WeaponBulwarkPatches {
 	[HarmonyPrefix]
 	public static void DamagePerShotPredictedPrefix(Weapon __instance, DesignMaskDef designMask, AttackImpactQuality blowQuality, ICombatant target,
 			LineOfFireLevel lofLevel) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = target as AbstractActor;
+		if (target is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PushAbilityTarget((AbstractActor)target);
 	}
 
 	// Following the pattern in AttackStackSequencePatches here:
@@ -21,6 +22,7 @@ public static class WeaponBulwarkPatches {
 	[HarmonyPostfix]
 	public static void DamagePerShotPredictedPostfix(Weapon __instance, DesignMaskDef designMask, AttackImpactQuality blowQuality, ICombatant target,
 			LineOfFireLevel lofLevel, ref float __result) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = null;
+		if (target is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PopAbilityTarget((AbstractActor)target);
 	}
 }

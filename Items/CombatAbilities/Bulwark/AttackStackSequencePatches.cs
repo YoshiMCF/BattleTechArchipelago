@@ -8,7 +8,8 @@ public static class AttackStackSequencePatches {
 	[HarmonyPatch(typeof(AttackStackSequence), nameof(AttackStackSequence.FireSequence))]
 	[HarmonyPrefix]
 	public static void FireSequencePrefix(AttackStackSequence __instance, AttackDirector.AttackSequence sequence) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = sequence.chosenTarget as AbstractActor;
+		if (sequence.chosenTarget is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PushAbilityTarget((AbstractActor)sequence.chosenTarget);
 	}
 
 	// FireSequence is a long sequence of calls to Combat.MessageCenter.PublishMessage.
@@ -18,6 +19,7 @@ public static class AttackStackSequencePatches {
 	[HarmonyPatch(typeof(AttackStackSequence), nameof(AttackStackSequence.FireSequence))]
 	[HarmonyPostfix]
 	public static void FireSequencePostfix(AttackStackSequence __instance, AttackDirector.AttackSequence sequence) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = null;
+		if (sequence.chosenTarget is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PopAbilityTarget((AbstractActor)sequence.chosenTarget);
 	}
 }

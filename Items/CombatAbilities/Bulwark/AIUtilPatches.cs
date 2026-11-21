@@ -11,7 +11,8 @@ public static class AIUtilPatches {
 	[HarmonyPrefix]
 	public static void ExpectedDamageForAttack(AbstractActor unit, AIUtil.AttackType attackType, List<Weapon> weaponList, ICombatant target,
 			Vector3 attackPosition, Vector3 targetPosition, bool useRevengeBonus, AbstractActor unitForBVContext) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = target as AbstractActor;
+		if (target is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PushAbilityTarget((AbstractActor)target);
 	}
 
 	// ExpectedDamageForAttack is a whole big thing
@@ -23,6 +24,7 @@ public static class AIUtilPatches {
 	[HarmonyPostfix]
 	public static void ExpectedDamageForAttack(AbstractActor unit, AIUtil.AttackType attackType, List<Weapon> weaponList, ICombatant target,
 			Vector3 attackPosition, Vector3 targetPosition, bool useRevengeBonus, AbstractActor unitForBVContext, ref float __result) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = null;
+		if (target is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PopAbilityTarget((AbstractActor)target);
 	}
 }

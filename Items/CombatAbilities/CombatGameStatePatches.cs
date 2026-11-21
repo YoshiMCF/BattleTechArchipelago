@@ -1,5 +1,6 @@
 ﻿using BattleTech;
 using HarmonyLib;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -8,11 +9,13 @@ namespace BattleTechArchipelago;
 [HarmonyPatch]
 public static class CombatGameStatePatches {
 
+	// TODO move into a class under ItemsHandler so it doesn't survive loading a different game
 	private static CombatGameConstants defaultCombatConstants;
 	private static int lastProcessedAPItemIndex = -1;
 	private static CombatGameConstants apSourceCombatConstants;
 	private static CombatGameConstants apTargetCombatConstants;
 	private static CombatGameConstants apSourceAndTargetCombatConstants;
+	private static bool isBuildingCache;
 
 	private static void CacheAPCombatConstants() {
 		CombatGameState combatState = defaultCombatConstants.game.Combat;
@@ -32,7 +35,17 @@ public static class CombatGameStatePatches {
 			SensorLockPipsStripped = apSensorLockPipsStripped
 		};
 
-		CombatResolutionConstantsDef defaultResolution = defaultCombatConstants.ResolutionConstants;
+		int coolantVentHeatReduction = ArchipelagoBridge.instance.itemsHandler.GetCoolantVentHeatReduction();
+		EffectData apCoolantVentEffect = EffectData.CreateCopy(defaultCombatConstants.ResolutionConstants.CoolantVentEffect);
+		apCoolantVentEffect.Description = new BaseDescriptionDef(defaultCombatConstants.ResolutionConstants.CoolantVentEffect.Description) {
+			Details = CombatAbilityUtils.GetCoolantVentEffectAPDetails()
+		};
+		apCoolantVentEffect.statisticData = defaultCombatConstants.ResolutionConstants.CoolantVentEffect.statisticData.CreateCopy();
+		apCoolantVentEffect.statisticData.modValue = coolantVentHeatReduction.ToString(CultureInfo.InvariantCulture);
+		CombatResolutionConstantsDef apSourceResolution = defaultCombatConstants.ResolutionConstants with {
+			CoolantVentEffect = apCoolantVentEffect
+		};
+
 		// abstractActor.GuardLevel == 2, meaning it has two of (Cover, Guarded, Bulwark)
 		float apGlancingDamageMultiplier = 1.0f -
 			Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION -
@@ -70,20 +83,30 @@ public static class CombatGameStatePatches {
 		DynamicAIRoleConstants ai = defaultCombatConstants.DynamicAIRoleConstants;
 
 		apSourceCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, apSourceVisibility, apSourceToHit,
-			defaultResolution, valueMult, hitTables, piloting, morale, fury, defaultUI, camera, vfx, movement, ai);
+			apSourceResolution, valueMult, hitTables, piloting, morale, fury, defaultUI, camera, vfx, movement, ai);
 		apTargetCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, defaultVisibility, defaultToHit,
 			apTargetResolution, valueMult, hitTables, piloting, morale, fury, apTargetUI, camera, vfx, movement, ai);
 		apSourceAndTargetCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, apSourceVisibility, apSourceToHit,
+			// Use apTargetResolution. No change in apSourceResolution is valid when a target is present.
 			apTargetResolution, valueMult, hitTables, piloting, morale, fury, apTargetUI, camera, vfx, movement, ai);
 	}
 
 	[HarmonyPatch(typeof(CombatGameState), nameof(CombatGameState.Constants), MethodType.Getter)]
 	[HarmonyPostfix]
 	public static void GetConstants(CombatGameState __instance, ref CombatGameConstants __result) {
+		// CombatGameConstants' constructor calls BuildClusterTables -> HitLocation.GetMechHitTable -> CombatGameState.Constants (this function)
+		// If we're in that recursion, return defaults.
+		if (isBuildingCache)
+			return;
+
 		if (defaultCombatConstants == null)
 			defaultCombatConstants = __result;
-		if (lastProcessedAPItemIndex != ArchipelagoBridge.instance.itemsHandler.GetLastProcessedItemIndex())
+		if (lastProcessedAPItemIndex != ArchipelagoBridge.instance.itemsHandler.GetLastProcessedItemIndex()) {
+			isBuildingCache = true;
 			CacheAPCombatConstants();
+			lastProcessedAPItemIndex = ArchipelagoBridge.instance.itemsHandler.GetLastProcessedItemIndex();
+			isBuildingCache = false;
+		}
 
 		AbstractActor source = ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilitySource;
 		AbstractActor target = ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget;
@@ -92,7 +115,7 @@ public static class CombatGameStatePatches {
 		bool useAPTargetConstants = target != null && target.team.IsLocalPlayer;
 
 		if (useAPSourceConstants && useAPTargetConstants)
-			__result = apSourceAndTargetCombatConstants; // Mortar shooting yourself
+			__result = apSourceAndTargetCombatConstants; // Mortar shooting yourself TODO test
 		else if (useAPSourceConstants)
 			__result = apSourceCombatConstants;
 		else if (useAPTargetConstants)

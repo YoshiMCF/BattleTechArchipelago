@@ -8,7 +8,8 @@ public static class AttackSequencePatches {
 	[HarmonyPatch(typeof(AttackDirector.AttackSequence), nameof(AttackDirector.AttackSequence.OnAttackSequenceImpact))]
 	[HarmonyPrefix]
 	public static void OnAttackSequenceImpactPrefix(AttackDirector.AttackSequence __instance, MessageCenterMessage message) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = __instance.chosenTarget as AbstractActor;
+		if (__instance.chosenTarget is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PushAbilityTarget((AbstractActor)__instance.chosenTarget);
 	}
 
 	// OnAttackSequenceImpact is a whole big thing
@@ -19,6 +20,7 @@ public static class AttackSequencePatches {
 	[HarmonyPatch(typeof(AttackDirector.AttackSequence), nameof(AttackDirector.AttackSequence.OnAttackSequenceImpact))]
 	[HarmonyPostfix]
 	public static void OnAttackSequenceImpactPostfix(AttackDirector.AttackSequence __instance, MessageCenterMessage message) {
-		ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.abilityTarget = null;
+		if (__instance.chosenTarget is AbstractActor)
+			ArchipelagoBridge.instance.itemsHandler.combatAbilityUtils.PopAbilityTarget((AbstractActor)__instance.chosenTarget);
 	}
 }

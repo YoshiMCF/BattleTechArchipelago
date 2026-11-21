@@ -25,6 +25,9 @@ public static class AbilityDefPatches {
 			case ItemsHandler.SENSOR_LOCK_ITEM_ID:
 				__result.Details = CombatAbilityUtils.GetSensorLockAPDetails();
 				break;
+			case ItemsHandler.COOLANT_VENT_ITEM_ID:
+				__result.Details = CombatAbilityUtils.GetCoolantVentAbilityAPDetails();
+				break;
 		}
 	}
 }
