@@ -16,7 +16,7 @@ public static class BulwarkEffectDataPatches {
 
 		if (__result.Description.Id != null && CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(__result.Description.Id, out long apId) &&
 				apId == ItemsHandler.BULWARK_ITEM_ID)
-			__result.Description.Details = BulwarkAbilityDefPatches.GetDetails();
+			__result.Description.Details = CombatAbilityUtils.GetBulwarkAPDetails();
 	}
 
 	[HarmonyPatch(typeof(EffectData), nameof(EffectData.LoadComplete))]
@@ -28,6 +28,6 @@ public static class BulwarkEffectDataPatches {
 
 		if (__instance.Description.Id != null && CombatAbilityUtils.BTAbilityIDsToAPIDs.TryGetValue(__instance.Description.Id, out long apId) &&
 				apId == ItemsHandler.BULWARK_ITEM_ID)
-			__instance.Description.Details = BulwarkAbilityDefPatches.GetDetails();
+			__instance.Description.Details = CombatAbilityUtils.GetBulwarkAPDetails();
 	}
 }

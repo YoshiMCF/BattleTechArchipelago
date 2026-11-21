@@ -9,7 +9,7 @@ public static class WeaponBulwarkPatches {
 	[HarmonyPrefix]
 	public static void DamagePerShotPredictedPrefix(Weapon __instance, DesignMaskDef designMask, AttackImpactQuality blowQuality, ICombatant target,
 			LineOfFireLevel lofLevel) {
-		BulwarkCombatGameStatePatches.target = target as AbstractActor;
+		CombatAbilityUtils.abilityTarget = target as AbstractActor;
 	}
 
 	// Following the pattern in AttackStackSequencePatches here:
@@ -21,6 +21,6 @@ public static class WeaponBulwarkPatches {
 	[HarmonyPostfix]
 	public static void DamagePerShotPredictedPostfix(Weapon __instance, DesignMaskDef designMask, AttackImpactQuality blowQuality, ICombatant target,
 			LineOfFireLevel lofLevel, ref float __result) {
-		BulwarkCombatGameStatePatches.target = null;
+		CombatAbilityUtils.abilityTarget = null;
 	}
 }

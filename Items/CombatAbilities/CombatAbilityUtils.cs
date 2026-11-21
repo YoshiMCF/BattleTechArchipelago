@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using BattleTech;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Assertions;
 
 namespace BattleTechArchipelago;
 
@@ -17,4 +20,46 @@ public static class CombatAbilityUtils {
 	public static string AbilityLockedName(string AbilityName) => $"{AbilityName} LOCKED";
 
 	public static string AbilityLockedDescription() => "Find this ability to unlock it.";
+
+	// Can't patch certain constants such as CombatGameConstants.CombatResolutionConstants.GlancingBlowDamageMultipler directly
+	// because they're fields, not properties.
+	public static AbstractActor abilitySource {
+		get;
+		set {
+			if (value != null)
+				Assert.IsNull(field);
+
+			field = value;
+		}
+	} = null;
+	public static AbstractActor abilityTarget {
+		get;
+		set {
+			if (value != null)
+				Assert.IsNull(field);
+
+			field = value;
+		}
+	} = null;
+
+	private static readonly string BULWARK_DETAILS = "PASSIVE: COVER and GUARDED states both provide {0}% damage reduction rather than 20% damage " +
+		"reduction. COVER and GUARDED together provide {1}% damage reduction.";
+	public static string GetBulwarkAPDetails() {
+		float bulwarkDR = ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
+		float guardLevelTwoDR = Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION + bulwarkDR;
+		float guardLevelThreeDR = (Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION * 2.0f) + bulwarkDR;
+
+		int guardLevelTwoPercent = Mathf.RoundToInt(guardLevelTwoDR * 100.0f);
+		int guardLevelThreePercent = Mathf.RoundToInt(guardLevelThreeDR * 100.0f);
+		return string.Format(BULWARK_DETAILS, guardLevelTwoPercent, guardLevelThreePercent);
+	}
+
+	private static readonly string SENSOR_LOCK_DETAILS = "ACTION: Select a target within sensor range to reveal it until the end of the current " +
+		"round and remove {0} of its EVASIVE charges. The target also gains +{1} SENSORS IMPAIRED effect.";
+	public static string GetSensorLockAPDetails() {
+		ItemsHandler itemsHandler = ArchipelagoBridge.instance.itemsHandler;
+		int pipsStripped = itemsHandler.GetSensorLockPipsStripped();
+		int impairedStacks = itemsHandler.GetSensorLockImpairedStacks();
+		return string.Format(SENSOR_LOCK_DETAILS, pipsStripped, impairedStacks);
+	}
 }

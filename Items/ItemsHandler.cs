@@ -115,6 +115,10 @@ public class ItemsHandler : MonoBehaviour {
 		return count;
 	}
 
+	public int GetLastProcessedItemIndex() {
+		return _processedItems.Count > 0 ? _processedItems[_processedItems.Count - 1].index : 0;
+	}
+
 	#region Tonnage
 	[ItemHandler(1)]
 	public bool IncreaseMechSlot1Tonnage() {
