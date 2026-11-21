@@ -49,11 +49,6 @@ public class ItemsHandler : MonoBehaviour {
 		}
 	}
 
-	public void SetupInitialState() {
-		Main.Log.LogDebug("Setting up initial state");
-		lanceLoadoutUtils.SetupInitialState();
-	}
-
 	void Update() {
 		TryHandleItemQueue();
 	}
@@ -120,34 +115,40 @@ public class ItemsHandler : MonoBehaviour {
 	}
 
 	#region Tonnage
-	[ItemHandler(1)]
-	public bool IncreaseMechSlot1Tonnage() {
-		lanceLoadoutUtils.IncreaseMechSlotTonnage(0);
-		return true;
+	public const long MECH_SLOT_1_TONNAGE_ID = 1;
+	[ItemHandler(MECH_SLOT_1_TONNAGE_ID)]
+	public bool IncreaseMechSlot1Tonnage() => true;
+
+	public const long MECH_SLOT_2_TONNAGE_ID = 2;
+	[ItemHandler(MECH_SLOT_2_TONNAGE_ID)]
+	public bool IncreaseMechSlot2Tonnage() => true;
+
+	public const long MECH_SLOT_3_TONNAGE_ID = 3;
+	[ItemHandler(MECH_SLOT_3_TONNAGE_ID)]
+	public bool IncreaseMechSlot3Tonnage() => true;
+
+	public const long MECH_SLOT_4_TONNAGE_ID = 4;
+	[ItemHandler(MECH_SLOT_4_TONNAGE_ID)]
+	public bool IncreaseMechSlot4Tonnage() => true;
+
+	public const long LANCE_TONNAGE_ID = 5;
+	[ItemHandler(LANCE_TONNAGE_ID)]
+	public bool IncreaseLanceTonnage() => true;
+
+	public static readonly long[] MECH_SLOT_TONNAGE_IDS =
+		[MECH_SLOT_1_TONNAGE_ID, MECH_SLOT_2_TONNAGE_ID, MECH_SLOT_3_TONNAGE_ID, MECH_SLOT_4_TONNAGE_ID];
+	// 0-indexed
+	public int GetMechSlotTonnage(int slot) {
+		Assert.IsTrue(0 <= slot && slot < Constants.MECHS_PER_LANCE);
+		int slotTonnageItemCount = GetItemCount(MECH_SLOT_TONNAGE_IDS[slot]);
+		return Mathf.Min(ArchipelagoBridge.instance.GetStartingMechSlotTonnage(slot) + slotTonnageItemCount * Constants.MECH_TONNAGE_INCREMENT,
+			Constants.MAX_MECH_TONNAGE);
 	}
 
-	[ItemHandler(2)]
-	public bool IncreaseMechSlot2Tonnage() {
-		lanceLoadoutUtils.IncreaseMechSlotTonnage(1);
-		return true;
-	}
-
-	[ItemHandler(3)]
-	public bool IncreaseMechSlot3Tonnage() {
-		lanceLoadoutUtils.IncreaseMechSlotTonnage(2);
-		return true;
-	}
-
-	[ItemHandler(4)]
-	public bool IncreaseMechSlot4Tonnage() {
-		lanceLoadoutUtils.IncreaseMechSlotTonnage(3);
-		return true;
-	}
-
-	[ItemHandler(5)]
-	public bool IncreaseLanceTonnage() {
-		lanceLoadoutUtils.IncreaseLanceTonnage();
-		return true;
+	public int GetLanceTonnage() {
+		int lanceTonnageItemCount = GetItemCount(LANCE_TONNAGE_ID);
+		return Mathf.Min(ArchipelagoBridge.instance.GetStartingLanceTonnage() + lanceTonnageItemCount * Constants.LANCE_TONNAGE_INCREMENT,
+			Constants.MAX_LANCE_TONNAGE);
 	}
 	#endregion
 

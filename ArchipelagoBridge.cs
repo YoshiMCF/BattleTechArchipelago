@@ -101,7 +101,6 @@ public class ArchipelagoBridge : MonoBehaviour {
 			Main.Log.Log("Login succeeded");
 			bridge._isLoggedIn = true;
 			bridge.GetSlotData();
-			bridge.itemsHandler.SetupInitialState();
 			bridge._lastReconnectAttemptTimestamp = DateTime.Now;
 			bridge._reconnectAttemptCount = 0;
 			bridge._connectionNotification.connectionStatus = ConnectionStatus.Connected;

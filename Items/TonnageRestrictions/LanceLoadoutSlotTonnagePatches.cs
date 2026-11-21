@@ -28,7 +28,7 @@ public static class LanceLoadoutSlotTonnagePatches {
 		}
 		Assert.IsTrue(mySlotIndex != -1);
 
-		int apTonnage = LanceLoadoutTonnageUtils.instance.maxMechTonnageBySlot[mySlotIndex];
+		int apTonnage = ArchipelagoBridge.instance.itemsHandler.GetMechSlotTonnage(mySlotIndex);
 		if (apTonnage < Constants.MAX_MECH_TONNAGE)
 			maxTonnage = apTonnage;
 	}

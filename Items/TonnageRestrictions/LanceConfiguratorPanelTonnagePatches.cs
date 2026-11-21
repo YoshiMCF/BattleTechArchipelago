@@ -26,12 +26,12 @@ public static class LanceConfiguratorPanelTonnagePatches {
 		if (!LanceLoadoutTonnageUtils.instance.UseArchipelagoTonnageRestrictions(contract))
 			return;
 
-		int maxLanceTonnage = LanceLoadoutTonnageUtils.instance.maxLanceTonnage;
+		int maxLanceTonnage = ArchipelagoBridge.instance.itemsHandler.GetLanceTonnage();
 		if (maxLanceTonnage < Constants.MAX_LANCE_TONNAGE)
 			__instance.lanceMaxTonnage = maxLanceTonnage;
 
 		for (int i = 0; i < __instance.slotMaxTonnages.Length; ++i) {
-			int slotMaxTonnage = LanceLoadoutTonnageUtils.instance.maxMechTonnageBySlot[i];
+			int slotMaxTonnage = ArchipelagoBridge.instance.itemsHandler.GetMechSlotTonnage(i);
 			if (slotMaxTonnage < Constants.MAX_MECH_TONNAGE)
 				__instance.slotMaxTonnages[i] = slotMaxTonnage;
 		}

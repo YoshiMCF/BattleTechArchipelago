@@ -12,7 +12,7 @@ public static class LanceHeaderWidgetTonnagePatches {
 		if (!LanceLoadoutTonnageUtils.instance.UseArchipelagoTonnageRestrictions(contract?.Override))
 			return;
 
-		int maxLanceTonnage = LanceLoadoutTonnageUtils.instance.maxLanceTonnage;
+		int maxLanceTonnage = ArchipelagoBridge.instance.itemsHandler.GetLanceTonnage();
 		if (maxLanceTonnage >= Constants.MAX_LANCE_TONNAGE)
 			return;
 
