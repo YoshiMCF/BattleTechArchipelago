@@ -25,6 +25,12 @@
     <NoWarn>CS0436</NoWarn> <!-- CS0436: same namespace+classname warning, e.g. happens due to GitVersion generated classes not having distinct namespaces -->
   </PropertyGroup>
 
+  <!-- Re-enable Unity assertions in debug -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);UNITY_ASSERTIONS</DefineConstants>
+  </PropertyGroup>
+
+
   <!-- helpful direct access to resources in BT, might trigger IDE indexing and can introduce lag/stutter -->
   <!--
   <ItemGroup>
