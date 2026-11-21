@@ -22,6 +22,9 @@ public static class Constants {
 	public const float BASE_BULWARK_DAMAGE_REDUCTION = 0.1f;
 	public const float ADDITIONAL_BULWARK_DAMAGE_REDUCTION_PER_ITEM = 0.05f;
 
+	public const int BASE_COOLANT_VENT_HEAT_REDUCTION = 30;
+	public const int ADDITIONAL_COOLANT_VENT_HEAT_REDOUCTION_PER_ITEM = 10;
+
 	public const int DEFAULT_SENSOR_LOCK_IMPAIRED_STACKS = 2;
 	public const int DEFAULT_SENSOR_LOCK_PIPS_STRIPPED = 2;
 
