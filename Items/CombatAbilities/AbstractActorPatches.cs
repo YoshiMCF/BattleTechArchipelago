@@ -20,11 +20,10 @@ public static class AbstractActorPatches {
 	[HarmonyPatch(typeof(AbstractActor), nameof(AbstractActor.AddToTeam))]
 	[HarmonyPostfix]
 	public static void AddToTeam(AbstractActor __instance, Team team) {
-		Main.Log.LogDebug($"Adding {__instance.DisplayName} to {team.DisplayName}");
 		if (team.IsLocalPlayer) {
 			foreach (AmmunitionBox ammoBox in __instance.ammoBoxes) {
 				int newCapacity = ArchipelagoBridge.instance.itemsHandler.GetAmmoBinCapacity(ammoBox.AmmoCapacity);
-				Main.Log.LogDebug($"\tSetting {ammoBox.Name}.ammo to {newCapacity}");
+				Main.Log.LogDebug($"Setting {__instance.DisplayName}'s {ammoBox.Name} to {newCapacity}");
 
 				ammoBox.statCollection.Set("CurrentAmmo", newCapacity);
 				ammoBox.statCollection.Set("AmmoCapacity", newCapacity);
