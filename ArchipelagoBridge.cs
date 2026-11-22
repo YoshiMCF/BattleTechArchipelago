@@ -276,24 +276,17 @@ public class ArchipelagoBridge : MonoBehaviour {
 		_session.MessageLog.OnMessageReceived += OnMessageReceived;
 	}
 
-	const int MAX_RECENT_EXCEPTIONS = 4;
-	private List<Exception> _recentSocketExceptions = new List<Exception>(MAX_RECENT_EXCEPTIONS);
 	private void OnErrorReceived(Exception e, string message) {
 		if (e is WebSocketException)
-			// Probably not recoverable without reconnecting.
+			// Not recoverable without reconnecting.
 			_isLoggedIn = false;
 
-		foreach (Exception recentException in _recentSocketExceptions) {
-			if (recentException.Message == e.Message && recentException.StackTrace == e.StackTrace) {
-				Main.Log.LogWarning($"Error received: {message}\n(same stack trace as above)");
-				return;
-			}
-		}
-
-		while (_recentSocketExceptions.Count >= MAX_RECENT_EXCEPTIONS)
-			_recentSocketExceptions.RemoveAt(0);
-		_recentSocketExceptions.Add(e);
-		Main.Log.LogWarning($"Error received: {message}\n{e}");
+		if (message == "Unable to connect to the remote server") {
+			Main.Log.LogWarning($"Error received: {message}");
+			if (e.InnerException != null)
+				Main.Log.LogWarning($"\t{e.InnerException.Message}");
+		} else
+			Main.Log.LogWarning($"Error received: {message}\n{e}");
 	}
 
 	private void OnPacketReceived(ArchipelagoPacketBase packet) {
