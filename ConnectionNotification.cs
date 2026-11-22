@@ -13,7 +13,6 @@ public enum ConnectionStatus {
 
 public class ConnectionNotification : MonoBehaviour {
 
-	// TODO MCF HERE set this from APBridge
 	public ConnectionStatus connectionStatus = ConnectionStatus.LoggingIn;
 
 	private static readonly int WINDOW_ID = nameof(ConnectionNotification).GetHashCode();
