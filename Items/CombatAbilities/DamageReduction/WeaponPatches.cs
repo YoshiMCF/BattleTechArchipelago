@@ -4,7 +4,7 @@ using HarmonyLib;
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
-public static class WeaponBulwarkPatches {
+public static class WeaponPatches {
 	[HarmonyPatch(typeof(Weapon), nameof(Weapon.DamagePerShotPredicted))]
 	[HarmonyPrefix]
 	public static void DamagePerShotPredictedPrefix(Weapon __instance, DesignMaskDef designMask, AttackImpactQuality blowQuality, ICombatant target,

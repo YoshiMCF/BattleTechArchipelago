@@ -46,17 +46,12 @@ public static class CombatGameStatePatches {
 			CoolantVentEffect = apCoolantVentEffect
 		};
 
-		// abstractActor.GuardLevel == 2, meaning it has two of (Cover, Guarded, Bulwark)
-		float apGlancingDamageMultiplier = 1.0f -
-			Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION -
-			ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
-		// abstractActor.GuardLevel == 3, meaning it has all of (Cover, Guarded, Bulwark)
-		float apIneffectiveDamageMultiplier = 1.0f -
-			(Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION * 2.0f) -
-			ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
+		// The default implementation assumes cover, guarded, and bulwark are all interchangeable.
+		// Replace them with NaN here so that if those values actually get used anywhere, it's obviously wrong or triggers an exception.
 		CombatResolutionConstantsDef apTargetResolution = defaultCombatConstants.ResolutionConstants with {
-			GlancingBlowDamageMultiplier = apGlancingDamageMultiplier,
-			IneffectiveBlowDamageMultiplier = apIneffectiveDamageMultiplier,
+			GlancingBlowDamageMultiplier = float.NaN,
+			IneffectiveBlowDamageMultiplier = float.NaN,
+			NormalBlowDamageMultiplier = float.NaN
 		};
 
 		CombatValueMultipliersDef valueMult = defaultCombatConstants.CombatValueMultipliers;
@@ -64,31 +59,19 @@ public static class CombatGameStatePatches {
 		PilotingConstantsDef piloting = defaultCombatConstants.PilotingConstants;
 		MoraleConstantsDef morale = defaultCombatConstants.MoraleConstants;
 		MoraleConstantsDef fury = defaultCombatConstants.FuryConstants;
-
-		CombatUIConstantsDef defaultUI = defaultCombatConstants.CombatUIConstants;
-		// Shown when hovering the Brace action
-		// Technically a bug in the base game because this doesn't factor in cover.
-		int apTargetGuardedDRPercent = Mathf.RoundToInt((1.0f - apGlancingDamageMultiplier) * 100.0f);
-		BaseDescriptionDef doneDescriptionBulwark = new BaseDescriptionDef(defaultCombatConstants.CombatUIConstants.DoneDescriptionBulwark) {
-			Details = $"Remove UNSTEADY and end this 'Mech's turn. Gain GUARDED ({apTargetGuardedDRPercent}% damage reduction against ranged " +
-				$"attacks to the front and side) and ENTRENCHED (50% stability damage reduction)."
-		};
-		CombatUIConstantsDef apTargetUI = defaultCombatConstants.CombatUIConstants with {
-			DoneDescriptionBulwark = doneDescriptionBulwark
-		};
-
+		CombatUIConstantsDef ui = defaultCombatConstants.CombatUIConstants;
 		CombatCameraConstantsDef camera = defaultCombatConstants.CameraConstants;
 		VFXNamesDef vfx = defaultCombatConstants.VFXNames;
 		MovementConstants movement = defaultCombatConstants.MoveConstants;
 		DynamicAIRoleConstants ai = defaultCombatConstants.DynamicAIRoleConstants;
 
 		apSourceCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, apSourceVisibility, apSourceToHit,
-			apSourceResolution, valueMult, hitTables, piloting, morale, fury, defaultUI, camera, vfx, movement, ai);
+			apSourceResolution, valueMult, hitTables, piloting, morale, fury, ui, camera, vfx, movement, ai);
 		apTargetCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, defaultVisibility, defaultToHit,
-			apTargetResolution, valueMult, hitTables, piloting, morale, fury, apTargetUI, camera, vfx, movement, ai);
+			apTargetResolution, valueMult, hitTables, piloting, morale, fury, ui, camera, vfx, movement, ai);
 		apSourceAndTargetCombatConstants = new CombatGameConstants(combatState, phase, skills, heat, apSourceVisibility, apSourceToHit,
 			// Use apTargetResolution. No change in apSourceResolution is valid when a target is present.
-			apTargetResolution, valueMult, hitTables, piloting, morale, fury, apTargetUI, camera, vfx, movement, ai);
+			apTargetResolution, valueMult, hitTables, piloting, morale, fury, ui, camera, vfx, movement, ai);
 	}
 
 	[HarmonyPatch(typeof(CombatGameState), nameof(CombatGameState.Constants), MethodType.Getter)]

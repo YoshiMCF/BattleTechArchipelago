@@ -684,9 +684,33 @@ public class ItemsHandler : MonoBehaviour {
 	#endregion
 
 	#region Progressive passives
+	public const long COVER_DAMAGE_REDUCTION_ITEM_ID = 600;
+	[ItemHandler(COVER_DAMAGE_REDUCTION_ITEM_ID)]
+	public bool AddCoverDamageReduction() => true;
+
+	public const long GUARDED_DAMAGE_REDUCTION_ITEM_ID = 601;
+	[ItemHandler(GUARDED_DAMAGE_REDUCTION_ITEM_ID)]
+	public bool AddGuardedDamageReduction() => true;
+
+	/* // NYI
+	public const long RESOLVE_PER_KILL_ITEM_ID = 602;
+	[ItemHandler(RESOLVE_PER_KILL_ITEM_ID)]
+	public bool AddResolvePerKill() => true;
+	*/
+
 	public const long AMMO_BIN_CAPACITY_ITEM_ID = 603;
 	[ItemHandler(AMMO_BIN_CAPACITY_ITEM_ID)]
 	public bool AddAmmoBinCapacity() => true;
+
+	public float GetCoverDamageReduction() {
+		int coverItemCount = GetItemCount(COVER_DAMAGE_REDUCTION_ITEM_ID);
+		return Constants.BASE_COVER_DAMAGE_REDUCTION + coverItemCount * Constants.ADDITIONAL_COVER_DAMAGE_REDUCTION_PER_ITEM;
+	}
+
+	public float GetGuardedDamageReduction() {
+		int guardedItemCount = GetItemCount(GUARDED_DAMAGE_REDUCTION_ITEM_ID);
+		return Constants.BASE_GUARDED_DAMAGE_REDUCTION + guardedItemCount * Constants.ADDITIONAL_GUARDED_DAMAGE_REDUCTION_PER_ITEM;
+	}
 
 	public int GetAmmoBinCapacity(int defaultCapacity) {
 		int upgradeCount = GetItemCount(AMMO_BIN_CAPACITY_ITEM_ID);

@@ -23,16 +23,21 @@ public class CombatAbilityUtils {
 
 	public static string AbilityLockedDescription() => "Find this ability to unlock it.";
 
-	private static readonly string BULWARK_DETAILS = "PASSIVE: COVER and GUARDED states both provide {0}% damage reduction rather than 20% damage " +
-		"reduction. COVER and GUARDED together provide {1}% damage reduction.";
+	private static readonly string BULWARK_DETAILS = "PASSIVE: COVER state provides {0}% damage reduction rather than {1}% damage reduction. " +
+		"GUARDED state provides {2}% damage reduction rather than {3}% damage reduction. " +
+		"COVER and GUARDED together provide {4}% damage reduction.";
 	public static string GetBulwarkAPDetails() {
+		float coverDR = ArchipelagoBridge.instance.itemsHandler.GetCoverDamageReduction();
+		int coverDRPercent = Mathf.RoundToInt(coverDR * 100.0f);
+		float guardedDR = ArchipelagoBridge.instance.itemsHandler.GetGuardedDamageReduction();
+		int guardedDRPercent = Mathf.RoundToInt(guardedDR * 100.0f);
 		float bulwarkDR = ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
-		float guardLevelTwoDR = Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION + bulwarkDR;
-		float guardLevelThreeDR = (Constants.COVER_OR_GUARDED_DAMAGE_REDUCTION * 2.0f) + bulwarkDR;
+		int bulwarkDRPercent = Mathf.RoundToInt(bulwarkDR * 100.0f);
 
-		int guardLevelTwoPercent = Mathf.RoundToInt(guardLevelTwoDR * 100.0f);
-		int guardLevelThreePercent = Mathf.RoundToInt(guardLevelThreeDR * 100.0f);
-		return string.Format(BULWARK_DETAILS, guardLevelTwoPercent, guardLevelThreePercent);
+		return string.Format(BULWARK_DETAILS,
+			coverDRPercent + bulwarkDRPercent, coverDRPercent,
+			guardedDRPercent + bulwarkDRPercent, guardedDRPercent,
+			coverDRPercent + guardedDRPercent + bulwarkDRPercent);
 	}
 
 	private static readonly string SENSOR_LOCK_DETAILS = "ACTION: Select a target within sensor range to reveal it until the end of the current " +

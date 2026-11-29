@@ -1,13 +1,37 @@
 ﻿using BattleTech;
 using BattleTech.UI;
 using HarmonyLib;
+using Localize;
 using System.Text.RegularExpressions;
+using UnityEngine;
 using static BattleTech.UI.CharacterCreationOptionsPanel;
 
 namespace BattleTechArchipelago;
 
 [HarmonyPatch]
 public static class CombatHUDSidePanelHoverElementPatches {
+	[HarmonyPatch(typeof(CombatHUDSidePanelHoverElement), nameof(CombatHUDSidePanelHoverElement.InitForDoneWithMech))]
+	[HarmonyPostfix]
+	public static void InitForDoneWithMech(CombatHUDSidePanelHoverElement __instance, bool sprintedLastRound, bool hasBulwarkAbility) {
+		if (sprintedLastRound)
+			return;
+
+		float apTargetGuardedDR = ArchipelagoBridge.instance.itemsHandler.GetGuardedDamageReduction();
+		int apTargetGuardedDRPercent = Mathf.RoundToInt(apTargetGuardedDR * 100.0f);
+
+		float apTargetGuardedBulwarkDR = ArchipelagoBridge.instance.itemsHandler.GetBulwarkDamageReduction();
+		int apTargetGuardedBulwarkDRPercent = Mathf.RoundToInt(apTargetGuardedBulwarkDR * 100.0f);
+
+		if (hasBulwarkAbility)
+			__instance.Description = new Text($"Remove UNSTEADY and end this 'Mech's turn. Gain GUARDED (" +
+				$"{apTargetGuardedDRPercent + apTargetGuardedBulwarkDRPercent}% damage reduction against ranged attacks to the front and side) " +
+				$"and ENTRENCHED (50% stability damage reduction).");
+		else
+			__instance.Description = new Text($"Remove UNSTEADY and end this 'Mech's turn. Gain GUARDED (" +
+				$"{apTargetGuardedDRPercent}% damage reduction against ranged attacks to the front and side) " +
+				$"and ENTRENCHED (50% stability damage reduction).");
+	}
+
 	[HarmonyPatch(typeof(CombatHUDSidePanelHoverElement), nameof(CombatHUDSidePanelHoverElement.InitForAbility))]
 	[HarmonyPostfix]
 	public static void InitForAbility(CombatHUDSidePanelHoverElement __instance, Ability ability) {
@@ -23,7 +47,7 @@ public static class CombatHUDSidePanelHoverElementPatches {
 
 	[HarmonyPatch(typeof(CombatHUDSidePanelHoverElement), nameof(CombatHUDSidePanelHoverElement.InitForSelectionState))]
 	[HarmonyPostfix]
-	public static void InitForAbility(CombatHUDSidePanelHoverElement __instance, SelectionType SelectionType, AbstractActor actor) {
+	public static void InitForSelectionState(CombatHUDSidePanelHoverElement __instance, SelectionType SelectionType, AbstractActor actor) {
 		switch (SelectionType) {
 			case SelectionType.Jump:
 				if (!ArchipelagoBridge.instance.itemsHandler.HasItem(ItemsHandler.JUMP_JETS_ITEM_ID)) {
