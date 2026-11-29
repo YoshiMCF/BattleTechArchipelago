@@ -206,7 +206,6 @@ public static class ShopUnlockableItemData {
 		new BTIdAndType("Gear_Mortar_MechMortar", ShopItemType.Upgrade),
 	};
 
-	// TODO don't want all of these
 	private static readonly BTIdAndType[] MELEE_EQUIPMENT_IDS = {
 		new BTIdAndType("Gear_Actuator_Coventry_Alpha", ShopItemType.Upgrade), // dmg, 1T
 		new BTIdAndType("Gear_Actuator_Coventry_X55-Standard", ShopItemType.Upgrade),
