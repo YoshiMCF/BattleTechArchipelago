@@ -20,9 +20,9 @@ public class LocationsHandler : MonoBehaviour {
 	public HashSet<long> checkedLocations = new HashSet<long>();
 
 	// Map of contract location id to how many contracts have been completed towards that goal
-	// TODO MCF HERE populate this as missions are completed
 	[JsonProperty]
 	private Dictionary<long, int> _completedContracts = new Dictionary<long, int>();
+	public IReadOnlyDictionary<long, int> completedContracts => _completedContracts;
 
 	static LocationsHandler() {
 		Dictionary<long, Func<LocationsHandler, bool>> locationHandlers = new Dictionary<long, Func<LocationsHandler, bool>>();
@@ -451,7 +451,7 @@ public class LocationsHandler : MonoBehaviour {
 		for (int i = 0; i < locationIdCount; ++i) {
 			long locationId = apId + i;
 
-			long minDifficulty = ArchipelagoBridge.instance.GetContractDifficulty(locationId);
+			int minDifficulty = ArchipelagoBridge.instance.GetContractDifficulty(locationId);
 			if (difficulty < minDifficulty)
 				continue;
 
