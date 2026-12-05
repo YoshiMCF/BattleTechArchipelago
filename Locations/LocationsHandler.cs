@@ -19,6 +19,11 @@ public class LocationsHandler : MonoBehaviour {
 	[JsonProperty]
 	public HashSet<long> checkedLocations = new HashSet<long>();
 
+	// Map of contract location id to how many contracts have been completed towards that goal
+	// TODO MCF HERE populate this as missions are completed
+	[JsonProperty]
+	private Dictionary<long, int> _completedContracts = new Dictionary<long, int>();
+
 	static LocationsHandler() {
 		Dictionary<long, Func<LocationsHandler, bool>> locationHandlers = new Dictionary<long, Func<LocationsHandler, bool>>();
 		_locationHandlers = locationHandlers;
@@ -389,15 +394,22 @@ public class LocationsHandler : MonoBehaviour {
 
 	#region Salvage
 	public void CompleteSalvageLocationCheck(long id) {
-		Assert.IsTrue(SalvageUtils.MIN_SALVAGE_ID <= id && id < SalvageUtils.MAX_SALAVGE_ID);
+		Assert.IsTrue(SalvageUtils.MIN_SALVAGE_ID <= id && id < SalvageUtils.MIN_SALVAGE_ID + ArchipelagoBridge.instance.GetSalvageLocationCount());
 		if (checkedLocations.Add(id))
 			ArchipelagoBridge.instance.CompleteLocationCheck(id);
 	}
 
 	public long? GetUnclaimedSalvageId() {
-		// TODO
-		const long TEMP_SALVAGE_ID = SalvageUtils.MIN_SALVAGE_ID;
-		return checkedLocations.Contains(TEMP_SALVAGE_ID) ? null : TEMP_SALVAGE_ID;
+		int salvageLocationCount = ArchipelagoBridge.instance.GetSalvageLocationCount();
+
+		List<long> unclaimedSalvageLocations = new List<long>(salvageLocationCount);
+		for (int i = 0; i < salvageLocationCount; ++i) {
+			long salvageLocation = SalvageUtils.MIN_SALVAGE_ID + i;
+			if (!checkedLocations.Contains(salvageLocation))
+				unclaimedSalvageLocations.Add(salvageLocation);
+		}
+
+		return unclaimedSalvageLocations.Count > 0 ? unclaimedSalvageLocations.GetRandomElement() : null;
 	}
 	#endregion
 
@@ -411,14 +423,51 @@ public class LocationsHandler : MonoBehaviour {
 	public List<long> GetUnclaimedShopLocations(long shopId) {
 		Assert.IsTrue(ShopUtils.MIN_SHOP_LOCATION_ID <= shopId && shopId < ShopUtils.MAX_SHOP_LOCATION_ID);
 
-		List<long> locations = new List<long>();
-		// TODO how many locations per shop?
-		for (long i = 0; i < 3; ++i) {
+		int shopLocationCount = ArchipelagoBridge.instance.GetDynamicLocationCount(shopId);
+
+		List<long> locations = new List<long>(shopLocationCount);
+		for (long i = 0; i < shopLocationCount; ++i) {
 			long apId = shopId + i;
 			if (!checkedLocations.Contains(apId))
 				locations.Add(apId);
 		}
 		return locations;
+	}
+	#endregion
+
+	// TODO
+	public const long MIN_OPTIONAL_OBJECTIVES_LOCATION_ID = 1800;
+
+	#region Contracts
+	public const long MIN_CONTRACT_LOCATION_ID = 1900;
+	public const long MAX_CONTRACT_LOCATION_ID = 2999;
+	// Individual contract IDs are in SimGameStateContractPatches
+
+	public void ContractCompleted(long apId, int difficulty) {
+		Assert.IsTrue(MIN_CONTRACT_LOCATION_ID <= apId && apId <= MAX_CONTRACT_LOCATION_ID);
+		Assert.IsTrue(apId % 100 == 0);
+
+		int locationIdCount = ArchipelagoBridge.instance.GetDynamicLocationCount(apId);
+		for (int i = 0; i < locationIdCount; ++i) {
+			long locationId = apId + i;
+
+			long minDifficulty = ArchipelagoBridge.instance.GetContractDifficulty(locationId);
+			if (difficulty < minDifficulty)
+				continue;
+
+			int completedContractCount = 0;
+			_completedContracts.TryGetValue(locationId, out completedContractCount);
+			++completedContractCount;
+			_completedContracts[locationId] = completedContractCount;
+
+			int contractCount = ArchipelagoBridge.instance.GetContractCount(locationId);
+
+			Main.Log.Log($"Completed {completedContractCount}/{contractCount} contracts towards location id {locationId} " +
+				$"(min difficulty: {minDifficulty})");
+
+			if (completedContractCount >= contractCount && checkedLocations.Add(locationId))
+				ArchipelagoBridge.instance.CompleteLocationCheck(locationId);
+		}
 	}
 	#endregion
 }

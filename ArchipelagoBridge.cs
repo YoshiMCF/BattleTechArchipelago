@@ -16,6 +16,7 @@ using System.Threading.Tasks;
 using Archipelago.MultiClient.Net.Packets;
 using System.Net.WebSockets;
 using BattleTech;
+using Archipelago.Newtonsoft.Json.Linq;
 
 namespace BattleTechArchipelago;
 
@@ -389,6 +390,48 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public float GetSlotDataFloat(string key) => Convert.ToSingle(GetSlotData<double>(key));
 	public string GetSlotDataString(string key) => GetSlotData<string>(key);
 
+	public IDictionary<string, JToken> GetSlotDataMap(string key) {
+		if (!_slotData.TryGetValue(key, out object result)) {
+			Main.Log.LogError($"No slot data found for key {key}");
+			return null;
+		}
+
+		if (result is not JObject) {
+			Main.Log.LogError($"Slot data for key {key} is {result} ({result.GetType()}), expected {typeof(JObject)}");
+			return null;
+		}
+
+		return (JObject)result;
+	}
+
+	public long GetSlotDataMapValue(string key, long innerKey) {
+		IDictionary<string, JToken> innerDict = GetSlotDataMap(key);
+		if (innerDict == null)
+			return 0;
+
+		string innerKeyStr = innerKey.ToString(CultureInfo.InvariantCulture);
+		if (!innerDict.TryGetValue(innerKeyStr, out JToken result)) {
+			Main.Log.LogError($"No slot data found for key {key}.{innerKeyStr}");
+			return 0;
+		}
+
+		// An expression of type 'JToken' cannot be handled by a pattern of type 'long'.
+		//if (result is not long) {
+		if (result.Type != JTokenType.Integer) {
+			Main.Log.LogError($"Slot data for key {key}.{innerKeyStr} is {result.Type}, expected {JTokenType.Integer}");
+			return 0;
+		}
+
+		return (long)result;
+	}
+
+	public int GetDynamicLocationCount(long locationId) => (int)GetSlotDataMapValue("dynamic_location_counts", locationId);
+	public int GetContractDifficulty(long contractId) => (int)GetSlotDataMapValue("contract_difficulties", contractId);
+	// How many times does a single type of contract need to be completed before awarding that location?
+	// This is separate from GetDynamicLocationCount, which returns how many different difficulty + count pairs will award location checks
+	// for a given contract type
+	public int GetContractCount(long contractId) => (int)GetSlotDataMapValue("contract_counts", contractId);
+
 	public int GetStartingMechSlotTonnage(int slot) {
 		Assert.IsTrue(0 <= slot && slot < Constants.MECHS_PER_LANCE);
 		string slotStr = (slot + 1).ToString(CultureInfo.InvariantCulture);
@@ -409,6 +452,6 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetXPPerDayRewardAmount() => GetSlotDataInt("xp_per_day_reward_amount");
 	public int GetXPCapRewardAmount() => GetSlotDataInt("xp_cap_reward_amount");
 	public float GetArgoDriveSpeedMultiplier() => (100 - GetSlotDataInt("argo_drive_speed_multiplier")) / 100.0f;
-	public int GetSalvageLocationCount() => 100; // TODO
+	public int GetSalvageLocationCount() => GetDynamicLocationCount(SalvageUtils.MIN_SALVAGE_ID);
 	#endregion
 }
