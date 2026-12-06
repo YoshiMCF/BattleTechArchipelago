@@ -32,4 +32,4 @@ jobs:
     #- name: Restore NuGet packages
     #  run: nuget restore BattleTechArchipelago.sln
     - name: Build DLL
-      run: msbuild BattleTechArchipelago.sln -p:Configuration=Release -p:BattleTechGameDir="${{ github.workspace }}\BATTLETECH\"
+      run: msbuild -t:build -restore -p:RestorePackagesConfig=true BattleTechArchipelago.sln -p:Configuration=Release -p:BattleTechGameDir="${{ github.workspace }}\BATTLETECH\"
