@@ -16,4 +16,16 @@ jobs:
         run: |
           ls ${{ github.workspace }}
       - run: echo "🍏 This job's status is ${{ job.status }}."
-
+  build: # https://github.com/ArchipelagoMW/Archipelago.MultiClient.Net/blob/main/.github/workflows/dotnet.yml
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+      #- uses: actions/setup-dotnet@v6
+      # with:
+      #   dotnet-version: 'x.y.z'
+    - uses: microsoft/setup-msbuild@v3
+    - uses: NuGet/setup-nuget@v3
+    - name: Restore NuGet packages
+      run: nuget restore BattleTechArchipelago.sln
+    - name: Build DLL
+      run: msbuild BattleTechArchipelago.sln /property:Configuration=Release
