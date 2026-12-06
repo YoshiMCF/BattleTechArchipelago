@@ -24,8 +24,8 @@ jobs:
       # with:
       #   dotnet-version: 'x.y.z'
     - uses: microsoft/setup-msbuild@v3
-	- name: Create BT dirs
-	  run: New-Item -ItemType "Directory" -Path "${{ github.workspace }}\BATTLETECH", "${{ github.workspace }}\BATTLETECH\BattleTech_Data", "${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed", "${{ github.workspace }}\BATTLETECH\Mods", "${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago"
+    - name: Create BT dirs
+      run: New-Item -ItemType "Directory" -Path "${{ github.workspace }}\BATTLETECH", "${{ github.workspace }}\BATTLETECH\BattleTech_Data", "${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed", "${{ github.workspace }}\BATTLETECH\Mods", "${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago"
     #- uses: NuGet/setup-nuget@v3
     #- name: Set NuGet config property
     #  run: dotnet nuget config set BattleTechGameDir ${{ github.workspace }}/BATTLETECH/
