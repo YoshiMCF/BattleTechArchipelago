@@ -20,12 +20,14 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v7
-      #- uses: actions/setup-dotnet@v6
+    - uses: actions/setup-dotnet@v6
       # with:
       #   dotnet-version: 'x.y.z'
     - uses: microsoft/setup-msbuild@v3
     - uses: NuGet/setup-nuget@v3
+    - name: Set NuGet config property
+      run: dotnet nuget config set BattleTechGameDir ${{ github.workspace }}/BATTLETECH/
     - name: Restore NuGet packages
-      run: nuget restore BattleTechArchipelago.sln -p:BattleTechGameDir=${{ github.workspace }}/BATTLETECH/
+      run: nuget restore BattleTechArchipelago.sln
     - name: Build DLL
       run: msbuild BattleTechArchipelago.sln -p:Configuration=Release -p:BattleTechGameDir=${{ github.workspace }}/BATTLETECH/
