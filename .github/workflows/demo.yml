@@ -26,6 +26,6 @@ jobs:
     - uses: microsoft/setup-msbuild@v3
     - uses: NuGet/setup-nuget@v3
     - name: Restore NuGet packages
-      run: nuget restore BattleTechArchipelago.sln
+      run: nuget restore BattleTechArchipelago.sln -p:BattleTechGameDir=${{ github.workspace }}/BATTLETECH/
     - name: Build DLL
-      run: msbuild BattleTechArchipelago.sln /property:Configuration=Release
+      run: msbuild BattleTechArchipelago.sln -p:Configuration=Release -p:BattleTechGameDir=${{ github.workspace }}/BATTLETECH/
