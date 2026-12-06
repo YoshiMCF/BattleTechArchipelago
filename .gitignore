@@ -4,6 +4,9 @@ Directory.Build.props
 # Changes to e.g. the debug menu that are not really part of this mod
 QoLPatches.cs
 
+# Dir used by gihub CI workflow
+.github/ci-dependencies/
+
 # from https://github.com/dotnet/roslyn/blob/main/.gitignore
 
 ## Ignore Visual Studio temporary files, build results, and
@@ -158,6 +161,7 @@ ClientBin/
 *.[Pp]ublish.xml
 *.pfx
 *.publishsettings
+*.swp
 
 # RIA/Silverlight projects
 Generated_Code/

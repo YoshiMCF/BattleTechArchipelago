@@ -1,0 +1,48 @@
+name: Build BattleTechArchipelago
+description: Build the game
+inputs:
+  workspace:
+    type: string
+    required: true
+  dependencies_url:
+    type: string
+    required: true
+  dependencies_url_username:
+    type: string
+    required: true
+  dependencies_url_password:
+    type: string
+    required: true
+  dependencies_7z_password:
+    type: string
+    required: true
+
+#https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action?platform=windows
+runs:
+  using: "composite"
+  steps:
+    - name: Create BT dirs
+      shell: pwsh
+      env:
+        BTAP_DIR: ${{ inputs.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
+        BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
+      run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
+    - name: Download and extract dependencies
+      shell: pwsh
+      env:
+        DEPENDENCIES_URL: ${{ inputs.dependencies_url }}
+        DEPENDENCIES_URL_LOGIN: ${{ inputs.dependencies_url_username }}:${{ inputs.dependencies_url_password }}
+        DEPENDENCIES_7Z_PASSWORD: ${{ inputs.dependencies_7z_password }}
+        BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
+      working-directory: ${{ env.BT_DEPS_DIR }}
+      run: |
+        curl.exe -u "$env:DEPENDENCIES_URL_LOGIN" "$env:DEPENDENCIES_URL" -o "deps.7z"
+        7z e "-p$env:DEPENDENCIES_7Z_PASSWORD" deps.7z
+        dir
+    # https://learn.microsoft.com/en-us/nuget/reference/msbuild-targets#restoring-and-building-with-one-msbuild-command
+    - name: Build DLL
+      shell: pwsh
+      working-directory: ${{ inputs.workspace }}\BattleTechArchipelago
+      env:
+        BT_DIR: ${{ inputs.workspace }}\BATTLETECH
+      run: msbuild -t:build -restore -p:RestorePackagesConfig=true BattleTechArchipelago.sln -p:Configuration=Release "-p:BattleTechGameDir=$env:BT_DIR"
