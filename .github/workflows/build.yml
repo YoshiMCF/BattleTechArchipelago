@@ -1,0 +1,49 @@
+name: Build BattleTechArchipelago
+run-name: Build branch ${{ github.ref }} started by ${{ github.actor }}
+on:
+  workflow-call:
+    inputs:
+      commit_ref: # branch, tag, or hash
+        type: string
+        required: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    secrets:
+        DEPENDENCIES_URL:
+          type: string
+          required: true
+        DEPENDENCIES_URL_LOGIN:
+          type: string
+          required: true
+        DEPENDENCIES_7Z_PASSWORD:
+          type: string
+          required: true
+    env:
+      CHECKOUT_DIR: ${{ github.workspace }}\BattleTechArchipelago
+      BT_DIR: ${{ github.workspace }}\BATTLETECH
+      BTAP_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
+      BT_DEPS_DIR: ${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.commit_ref }}
+        path: BattleTechArchipelago
+    - uses: microsoft/setup-msbuild@v3
+    - name: Create BT dirs
+      run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
+    - name: Download and extract dependencies
+      env:
+        DEPENDENCIES_URL: ${{ secrets.DEPENDENCIES_URL }}
+        DEPENDENCIES_URL_LOGIN: ${{ secrets.DEPENDENCIES_URL_USERNAME }}:${{ secrets.DEPENDENCIES_URL_PASSWORD }}
+        DEPENDENCIES_7Z_PASSWORD: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
+      working-directory: ${{ env.BT_DEPS_DIR }}
+      run: |
+        curl.exe -u "$env:DEPENDENCIES_URL_LOGIN" "$env:DEPENDENCIES_URL" -o "deps.7z"
+        7z e "-p$env:DEPENDENCIES_7Z_PASSWORD" deps.7z
+        dir
+    # https://learn.microsoft.com/en-us/nuget/reference/msbuild-targets#restoring-and-building-with-one-msbuild-command
+    - name: Build DLL
+      working-directory: ${{ env.CHECKOUT_DIR }}
+      run: msbuild -t:build -restore -p:RestorePackagesConfig=true BattleTechArchipelago.sln -p:Configuration=Release "-p:BattleTechGameDir=$env:BT_DIR"

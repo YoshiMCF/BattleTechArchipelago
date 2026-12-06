@@ -57,11 +57,11 @@
     <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Allows to access internal and private members without Harmony Traverse, do not use if inheriting from classes made public -->
     <PackageReference Include="Archipelago.MultiClient.Net.Analyzers" Version="2.0.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- Allows to access internal and private members without Harmony Traverse, do not use if inheriting from classes made public -->
     <PackageReference Include="Krafs.Publicizer" Version="2.3.0" />
     <!-- Main game library, best to publicize it to access internals easily and efficiently -->
     <Publicize Include="Assembly-CSharp" />
@@ -86,8 +86,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-	<Reference Include="Archipelago.MultiClient.Net">
-		<!-- Use release net45 -->
+    <Reference Include="Archipelago.MultiClient.Net">
+      <!-- Use release net45 -->
       <HintPath>lib\Archipelago.MultiClient.Net.dll</HintPath>
     </Reference>
     <Reference Include="Archipelago.Newtonsoft.Json">
@@ -120,8 +120,8 @@
     <Reference Include="UnityEngine.TextRenderingModule" />
     <Reference Include="UnityEngine.UI" />
     <Reference Include="Assembly-CSharp-firstpass" /> <!-- SVGs -->
-	<Reference Include="DOTween" />
-	<Reference Include="DOTweenPro" />
+    <Reference Include="DOTween" />
+    <Reference Include="DOTweenPro" />
   </ItemGroup>
 
   <ItemGroup>

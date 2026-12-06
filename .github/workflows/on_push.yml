@@ -1,0 +1,11 @@
+name :Build BattleTechArchipelago on push
+run-name: Build branch ${{ github.ref }} started by ${{ github.actor }}
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: YoshiMCF/Archipelago/.github/workflows/build.yml@${{ github.ref }}
+      with:
+        commit_ref: ${{ github.ref }}
+      secrets: inherit
