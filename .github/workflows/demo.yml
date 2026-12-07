@@ -35,9 +35,9 @@ jobs:
         DEPENDENCIES_7Z_PASSWORD: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
       run: |
         cd "$env:BT_DEPS_DIR"
-        curl.exe -u "$DEPENDENCIES_URL_USERNAME:$DEPENDENCIES_URL_PASSWORD" "$DEPENDENCIES_URL" -o "deps.7z"
+        curl.exe -u "$env:DEPENDENCIES_URL_USERNAME:$env:DEPENDENCIES_URL_PASSWORD" "$env:DEPENDENCIES_URL" -o "deps.7z"
         dir
-        7z e "-p$DEPENDENCIES_7Z_PASSWORD" deps.7z
+        7z e "-p$env:DEPENDENCIES_7Z_PASSWORD" deps.7z
         dir
         Remove-Item deps.7z
         dir
