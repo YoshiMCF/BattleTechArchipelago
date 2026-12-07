@@ -20,8 +20,8 @@ jobs:
     runs-on: windows-latest
     env:
       BT_DIR: ${{ github.workspace }}\BATTLETECH
-      BTAP_DIR: ${{ BT_DIR }}\Mods\BattleTechArchipelago
-      BT_DEPS_DIR: ${{ BT_DIR }}\BattleTech_Data\Managed
+      BTAP_DIR: ${{ env.BT_DIR }}\Mods\BattleTechArchipelago
+      BT_DEPS_DIR: ${{ env.BT_DIR }}\BattleTech_Data\Managed
     secrets:
       DEPENDENCIES_URL:
         required: true
@@ -38,7 +38,7 @@ jobs:
       run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
     - name: Download and extract dependencies
       run: |
-        cd "${{ BT_DEPS_DIR }}"
+        cd "$env:BT_DEPS_DIR"
         curl.exe -u "$DEPENDENCIES_URL_USERNAME:$DEPENDENCIES_URL_PASSWORD" "$DEPENDENCIES_URL" -o "deps.7z"
         dir
         7z e "-p$DEPENDENCIES_7Z_PASSWORD" deps.7z
