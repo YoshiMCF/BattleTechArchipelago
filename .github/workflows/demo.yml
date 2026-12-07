@@ -20,8 +20,8 @@ jobs:
     runs-on: windows-latest
     env:
       BT_DIR: ${{ github.workspace }}\BATTLETECH
-      BTAP_DIR: ${{ env.BT_DIR }}\Mods\BattleTechArchipelago
-      BT_DEPS_DIR: ${{ env.BT_DIR }}\BattleTech_Data\Managed
+      BTAP_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
+      BT_DEPS_DIR: ${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed
     secrets:
       DEPENDENCIES_URL:
         required: true
