@@ -41,14 +41,17 @@ jobs:
         repository: YoshiMCF/Archipelago
         ref: ${{ inputs.apworld_version }}
         path: ${{ env.AP_DIR }}
-    - name: Create apworld
+    - name: Zip APWorld
       working-directory: ${{ env.APWORLD_DIR }}
       run: |
         Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
+        dir "${{ github.workspace }}"
     - name: Zip BTAP
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
       run: |
+        dir "${{ github.workspace }}" -Recurse
         Compress-Archive -Path * -DestinationPath "$env:BTAP_ZIP_PATH"
+        dir "${{ github.workspace }}"
     - name: Tag BTAP ${{ inputs.btap_version }}
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
       run: |
