@@ -3,10 +3,10 @@ run-name: Build and package started by ${{ github.actor }}
 on:
   workflow_dispatch:
     inputs:
-      btap_commit_hash:
+      btap_ref:
         required: true
         type: string
-      btap_version: # Adds this tag to btap_commit_hash
+      btap_version: # Adds this tag to btap_ref
         required: true
         type: string
       apworld_version: # This is a tag in the server repo.
@@ -20,7 +20,7 @@ jobs:
   build:
     uses: YoshiMCF/BattleTechArchipelago/.github/workflows/build.yml@main
     with:
-      commit_ref: ${{ inputs.btap_commit_hash }}
+      commit_ref: ${{ inputs.btap_ref }}
     secrets: inherit
 
   package:

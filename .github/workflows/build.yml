@@ -1,7 +1,7 @@
 name: Build BattleTechArchipelago
 run-name: Build branch ${{ github.ref }} started by ${{ github.actor }}
 on:
-  workflow-call:
+  workflow_call:
     inputs:
       commit_ref: # branch, tag, or hash
         type: string
