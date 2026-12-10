@@ -19,9 +19,9 @@ on:
 jobs:
   build:
     uses: YoshiMCF/BattleTechArchipelago/.github/workflows/build.yml@main
-      with:
-        commit_ref: ${{ inputs.btap_commit_hash }}
-      secrets: inherit
+    with:
+      commit_ref: ${{ inputs.btap_commit_hash }}
+    secrets: inherit
 
   package:
     runs-on: windows-latest
