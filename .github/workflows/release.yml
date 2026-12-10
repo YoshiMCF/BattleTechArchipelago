@@ -47,10 +47,11 @@ jobs:
         Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
         dir "${{ github.workspace }}"
     - name: Zip BTAP
-      working-directory: ${{ env.BTAP_OUTPUT_DIR }}
+      #working-directory: ${{ env.BTAP_OUTPUT_DIR }}
+      working-directory: ${{ github.workspace }}
       run: |
         dir "${{ github.workspace }}" -Recurse
-        Compress-Archive -Path * -DestinationPath "$env:BTAP_ZIP_PATH"
+        Compress-Archive -Path "$env:BTAP_OUTPUT_DIR\*" -DestinationPath "$env:BTAP_ZIP_PATH"
         dir "${{ github.workspace }}"
     - name: Tag BTAP ${{ inputs.btap_version }}
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
