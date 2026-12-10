@@ -17,6 +17,12 @@ on:
         type: string
 
 jobs:
+  build:
+    uses: YoshiMCF/BattleTechArchipelago/.github/workflows/build.yml@main
+      with:
+        commit_ref: ${{ inputs.btap_commit_hash }}
+      secrets: inherit
+
   package:
     runs-on: windows-latest
     env:
@@ -27,10 +33,6 @@ jobs:
       APWORLD_TAG: ${{ inputs.apworld_version }}
       APWORLD_DIR: ${{ github.workspace }}\Archipelago\worlds\battletech
       APWORLD_FILENAME: battletech_${{ inputs.apworld_version }}.apworld
-    - uses: YoshiMCF/BattleTechArchipelago/.github/workflows/build.yml@main
-      with:
-        commit_ref: ${{ inputs.btap_commit_hash }}
-      secrets: inherit
     steps:
     - name: Check out apworld ${{ inputs.apworld_version }}
       uses: actions/checkout@v7
