@@ -38,10 +38,9 @@ jobs:
       run: |
         cd "$env:APWORLD_DIR"
         zip -vr "$env:APWORLD_FILENAME" *
-    - uses: YoshiMCF/Archipelago/.github/workflows/build.yml@${{ github.ref }}
+    - uses: YoshiMCF/Archipelago/.github/workflows/build.yml@main
       with:
         commit_ref: ${{ inputs.btap_commit_hash }}
-      secrets: inherit
     - name: Zip BTAP
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
       run: |
