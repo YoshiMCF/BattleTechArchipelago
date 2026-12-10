@@ -25,14 +25,15 @@ jobs:
 
   package:
     runs-on: windows-latest
+    needs: build
     env:
       BT_DIR: ${{ github.workspace }}\BATTLETECH
       BTAP_OUTPUT_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
-      BTAP_FILENAME: BattleTechArchipelago_${{ inputs.btap_version }}.zip
+      BTAP_ZIP_PATH: ${{ github.workspace }}\BattleTechArchipelago_${{ inputs.btap_version }}.zip
       AP_DIR: ${{ github.workspace }}\Archipelago
       APWORLD_TAG: ${{ inputs.apworld_version }}
       APWORLD_DIR: ${{ github.workspace }}\Archipelago\worlds\battletech
-      APWORLD_FILENAME: battletech_${{ inputs.apworld_version }}.apworld
+      APWORLD_ZIP_PATH: ${{ github.workspace }}\battletech_${{ inputs.apworld_version }}.apworld
     steps:
     - name: Check out apworld ${{ inputs.apworld_version }}
       uses: actions/checkout@v7
@@ -41,13 +42,13 @@ jobs:
         ref: ${{ inputs.apworld_version }}
         path: ${{ env.AP_DIR }}
     - name: Create apworld
+      working-directory: ${{ env.APWORLD_DIR }}
       run: |
-        cd "$env:APWORLD_DIR"
-        zip -vr "$env:APWORLD_FILENAME" *
+        Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
     - name: Zip BTAP
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
       run: |
-        zip -vr "$:env:BTAP_FILENAME" *
+        Compress-Archive -Path * -DestinationPath "$env:BTAP_ZIP_PATH"
     - name: Tag BTAP ${{ inputs.btap_version }}
       working-directory: ${{ env.BTAP_OUTPUT_DIR }}
       run: |
@@ -56,5 +57,5 @@ jobs:
     - name: Create release
       run: |
         gh release create "${{ inputs.btap_version }}" --verify-tag --notes-from-tag
-        gh release upload "${{ inputs.btap_version }}" --clobber "$env:BTAP_OUTPUT_DIR\$env:BTAP_FILENAME"
-        gh release upload "${{ inputs.btap_version }}" --clobber "$env:APWORLD_DIR\$env:APWORLD_FILENAME"
+        gh release upload "${{ inputs.btap_version }}" --clobber "$env:APWORLD_ZIP_PATH"
+        gh release upload "${{ inputs.btap_version }}" --clobber "$env:BTAP_ZIP_PATH"
