@@ -10,16 +10,6 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    secrets:
-        DEPENDENCIES_URL:
-          type: string
-          required: true
-        DEPENDENCIES_URL_LOGIN:
-          type: string
-          required: true
-        DEPENDENCIES_7Z_PASSWORD:
-          type: string
-          required: true
     env:
       CHECKOUT_DIR: ${{ github.workspace }}\BattleTechArchipelago
       BT_DIR: ${{ github.workspace }}\BATTLETECH
