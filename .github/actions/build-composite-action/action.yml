@@ -8,11 +8,11 @@ inputs:
 #https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action?platform=windows
 runs:
   using: "composite"
-  env:
-    CHECKOUT_DIR: ${{ inputs.workspace }}\BattleTechArchipelago
-    BT_DIR: ${{ inputs.workspace }}\BATTLETECH
-    BTAP_DIR: ${{ inputs.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
-    BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
+#  env:
+#    CHECKOUT_DIR: ${{ inputs.workspace }}\BattleTechArchipelago
+#    BT_DIR: ${{ inputs.workspace }}\BATTLETECH
+#    BTAP_DIR: ${{ inputs.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
+#    BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
   steps:
     - uses: microsoft/setup-msbuild@v3
     - name: Create BT dirs
