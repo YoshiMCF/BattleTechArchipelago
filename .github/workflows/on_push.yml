@@ -10,3 +10,7 @@ jobs:
       - uses: ./.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}
+          dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
+          dependencies_url_username: ${{ secrets.DEPENDENCIES_URL_USERNAME }}
+          dependencies_url_password: ${{ secrets.DEPENDENCIES_URL_PASSWORD }}
+          dependencies_7z_password: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
