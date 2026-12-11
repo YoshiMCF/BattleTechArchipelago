@@ -14,8 +14,6 @@ runs:
     BTAP_DIR: ${{ inputs.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
     BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
   steps:
-    - uses: microsoft/setup-msbuild@v3
-      shell: pwsh
     - name: Create BT dirs
       shell: pwsh
       run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
