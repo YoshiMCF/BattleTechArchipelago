@@ -1,11 +1,21 @@
-name :Build BattleTechArchipelago on push
+name: Build BattleTechArchipelago on push
 run-name: Build branch ${{ github.ref }} started by ${{ github.actor }}
 on: [push]
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      BTAP_WORKSPACE_DIR: ${{ github.workspace }}/BattleTechArchipelago
     steps:
-    - uses: YoshiMCF/Archipelago/.github/workflows/build.yml@${{ github.ref }}
-      with:
-        commit_ref: ${{ github.ref }}
-      secrets: inherit
+      - uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
+        with:
+          path: ${{ env.BTAP_WORKSPACE_DIR }}
+      - uses: microsoft/setup-msbuild@v3
+        # Can't use vars from uses
+      - uses: ./BattleTechArchipelago/.github/actions/build-composite-action
+        with:
+          workspace: ${{ github.workspace }}
+          dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
+          dependencies_url_username: ${{ secrets.DEPENDENCIES_URL_USERNAME }}
+          dependencies_url_password: ${{ secrets.DEPENDENCIES_URL_PASSWORD }}
+          dependencies_7z_password: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
