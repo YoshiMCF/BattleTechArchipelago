@@ -9,7 +9,7 @@ jobs:
         with:
           path: ${{ github.workspace }}/BattleTechArchipelago
       - uses: microsoft/setup-msbuild@v3
-      - uses: ./.github/actions/build-composite-action
+      - uses: ./BattleTechArchipelago/.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}
           dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
