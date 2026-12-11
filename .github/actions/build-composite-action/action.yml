@@ -1,9 +1,5 @@
 name: Build BattleTechArchipelago
 description: Build the game
-inputs:
-  commit_ref: # branch, tag, or hash
-    type: string
-    required: true
 
 #https://docs.github.com/en/actions/tutorials/create-actions/create-a-composite-action?platform=windows
 runs:
@@ -14,10 +10,6 @@ runs:
     BTAP_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
     BT_DEPS_DIR: ${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed
   steps:
-  - uses: actions/checkout@v7
-    with:
-      ref: ${{ inputs.commit_ref }}
-      path: BattleTechArchipelago
   - uses: microsoft/setup-msbuild@v3
   - name: Create BT dirs
     run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
