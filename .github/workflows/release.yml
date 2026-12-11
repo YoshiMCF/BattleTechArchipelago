@@ -41,13 +41,15 @@ jobs:
         run: |
           Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
           dir "${{ github.workspace }}"
-      - uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
+      - name: Check out BTAP
+        uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
         with:
           ref: ${{ inputs.btap_ref }}
           path: ${{ env.BTAP_WORKSPACE_DIR }}
       - uses: microsoft/setup-msbuild@v3
         # Can't use vars from uses
-      - uses: ./BattleTechArchipelago/.github/actions/build-composite-action
+      - name: Build BTAP
+        uses: ./BattleTechArchipelago/.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}
           dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
