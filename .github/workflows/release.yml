@@ -19,7 +19,6 @@ on:
 jobs:
   package:
     runs-on: windows-latest
-    needs: build
     env:
       BT_DIR: ${{ github.workspace }}\BATTLETECH
       BTAP_OUTPUT_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
