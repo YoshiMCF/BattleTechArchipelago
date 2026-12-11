@@ -17,12 +17,6 @@ on:
         type: string
 
 jobs:
-  build:
-    uses: YoshiMCF/BattleTechArchipelago/.github/workflows/build.yml@main
-    with:
-      commit_ref: ${{ inputs.btap_ref }}
-    secrets: inherit
-
   package:
     runs-on: windows-latest
     needs: build
@@ -47,10 +41,11 @@ jobs:
         run: |
           Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
           dir "${{ github.workspace }}"
-      - uses actions/checkout@v7 # Must happen here in order to use build-composite-action
+      - uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
         with:
           ref: ${{ inputs.btap_ref }}
           path: ${{ env.BTAP_WORKSPACE_DIR }}
+      - uses: microsoft/setup-msbuild@v3
       - uses: ${{ env.BTAP_WORKSPACE_DIR }}/.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}

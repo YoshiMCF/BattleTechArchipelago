@@ -4,12 +4,14 @@ on: [push]
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      BTAP_WORKSPACE_DIR: ${{ github.workspace }}/BattleTechArchipelago
     steps:
       - uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
         with:
-          path: ${{ github.workspace }}/BattleTechArchipelago
+          path: ${{ env.BTAP_WORKSPACE_DIR }}
       - uses: microsoft/setup-msbuild@v3
-      - uses: ${{ github.workspace }}/BattleTechArchipelago/.github/actions/build-composite-action
+      - uses: ${{ env.BTAP_WORKSPACE_DIR }}/.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}
           dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
