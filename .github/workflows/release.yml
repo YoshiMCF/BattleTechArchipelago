@@ -70,6 +70,8 @@ jobs:
           git tag -af "${{ inputs.btap_version }}" -m "${{ inputs.release_notes }}"
           git push origin "${{ inputs.btap_version }}"
       - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ inputs.btap_version }}" --verify-tag --notes-from-tag
           gh release upload "${{ inputs.btap_version }}" --clobber "$env:APWORLD_ZIP_PATH"
