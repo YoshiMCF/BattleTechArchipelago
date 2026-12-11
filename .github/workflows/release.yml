@@ -46,7 +46,8 @@ jobs:
           ref: ${{ inputs.btap_ref }}
           path: ${{ env.BTAP_WORKSPACE_DIR }}
       - uses: microsoft/setup-msbuild@v3
-      - uses: ${{ env.BTAP_WORKSPACE_DIR }}/.github/actions/build-composite-action
+        # Can't use ${{ env.* }} from uses
+      - uses: ${{ github.workspace }}/BattleTechArchipelago/.github/actions/build-composite-action
         with:
           workspace: ${{ github.workspace }}
           dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
