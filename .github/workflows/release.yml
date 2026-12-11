@@ -12,7 +12,7 @@ on:
       apworld_version: # This is a tag in the server repo.
         required: true
         type: string
-      release_notes:
+      release_notes: # TODO file or commit msg
         required: true
         type: string
 
@@ -30,36 +30,45 @@ jobs:
       BT_DIR: ${{ github.workspace }}\BATTLETECH
       BTAP_OUTPUT_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
       BTAP_ZIP_PATH: ${{ github.workspace }}\BattleTechArchipelago_${{ inputs.btap_version }}.zip
+      BTAP_WORKSPACE_DIR: ${{ github.workspace }}\BattleTechArchipelago
       AP_DIR: ${{ github.workspace }}\Archipelago
       APWORLD_TAG: ${{ inputs.apworld_version }}
       APWORLD_DIR: ${{ github.workspace }}\Archipelago\worlds\battletech
       APWORLD_ZIP_PATH: ${{ github.workspace }}\battletech_${{ inputs.apworld_version }}.apworld
     steps:
-    - name: Check out apworld ${{ inputs.apworld_version }}
-      uses: actions/checkout@v7
-      with:
-        repository: YoshiMCF/Archipelago
-        ref: ${{ inputs.apworld_version }}
-        path: ${{ env.AP_DIR }}
-    - name: Zip APWorld
-      working-directory: ${{ env.APWORLD_DIR }}
-      run: |
-        Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
-        dir "${{ github.workspace }}"
-    - name: Zip BTAP
-      #working-directory: ${{ env.BTAP_OUTPUT_DIR }}
-      working-directory: ${{ github.workspace }}
-      run: |
-        dir "${{ github.workspace }}" -Recurse
-        Compress-Archive -Path "$env:BTAP_OUTPUT_DIR\*" -DestinationPath "$env:BTAP_ZIP_PATH"
-        dir "${{ github.workspace }}"
-    - name: Tag BTAP ${{ inputs.btap_version }}
-      working-directory: ${{ env.BTAP_OUTPUT_DIR }}
-      run: |
-        git tag -af "${{ inputs.btap_version }}" -m "${{ inputs.release_notes }}"
-        git push origin "${{ inputs.btap_version }}"
-    - name: Create release
-      run: |
-        gh release create "${{ inputs.btap_version }}" --verify-tag --notes-from-tag
-        gh release upload "${{ inputs.btap_version }}" --clobber "$env:APWORLD_ZIP_PATH"
-        gh release upload "${{ inputs.btap_version }}" --clobber "$env:BTAP_ZIP_PATH"
+      - name: Check out apworld ${{ inputs.apworld_version }}
+        uses: actions/checkout@v7
+        with:
+          repository: YoshiMCF/Archipelago
+          ref: ${{ inputs.apworld_version }}
+          path: ${{ env.AP_DIR }}
+      - name: Zip APWorld
+        working-directory: ${{ env.APWORLD_DIR }}
+        run: |
+          Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
+          dir "${{ github.workspace }}"
+      - uses actions/checkout@v7 # Must happen here in order to use build-composite-action
+        with:
+          ref: ${{ inputs.btap_ref }}
+          path: ${{ env.BTAP_WORKSPACE_DIR }}
+      - uses: ${{ env.BTAP_WORKSPACE_DIR }}/.github/actions/build-composite-action
+        with:
+          workspace: ${{ github.workspace }}
+          dependencies_url: ${{ secrets.DEPENDENCIES_URL }}
+          dependencies_url_username: ${{ secrets.DEPENDENCIES_URL_USERNAME }}
+          dependencies_url_password: ${{ secrets.DEPENDENCIES_URL_PASSWORD }}
+          dependencies_7z_password: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
+      - name: Zip BTAP
+        run: |
+          dir "$env:BTAP_OUTPUT_DIR" -Recurse
+          Compress-Archive -Path "$env:BTAP_OUTPUT_DIR\*" -DestinationPath "$env:BTAP_ZIP_PATH"
+      - name: Tag BTAP ${{ inputs.btap_version }}
+        working-directory: ${{ env.BTAP_WORKSPACE_DIR }}
+        run: |
+          git tag -af "${{ inputs.btap_version }}" -m "${{ inputs.release_notes }}"
+          git push origin "${{ inputs.btap_version }}"
+      - name: Create release
+        run: |
+          gh release create "${{ inputs.btap_version }}" --verify-tag --notes-from-tag
+          gh release upload "${{ inputs.btap_version }}" --clobber "$env:APWORLD_ZIP_PATH"
+          gh release upload "${{ inputs.btap_version }}" --clobber "$env:BTAP_ZIP_PATH"
