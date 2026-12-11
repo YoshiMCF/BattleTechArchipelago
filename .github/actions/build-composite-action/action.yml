@@ -14,7 +14,7 @@ runs:
       env:
         BTAP_DIR: ${{ inputs.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
         BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
-     run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
+      run: New-Item -ItemType "Directory" -Force -Path "$env:BTAP_DIR", "$env:BT_DEPS_DIR"
     - name: Download and extract dependencies
       shell: pwsh
       env:
