@@ -5,7 +5,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-    - uses: YoshiMCF/Archipelago/.github/workflows/build.yml@${{ github.ref }}
+    - uses: ./.github/actions/build-composite-action
       with:
         commit_ref: ${{ github.ref }}
-      secrets: inherit
+      # id: is this necessary?
