@@ -70,6 +70,7 @@ jobs:
           git tag -af "${{ inputs.btap_version }}" -m "${{ inputs.release_notes }}"
           git push -f origin "${{ inputs.btap_version }}"
       - name: Create release
+        working-directory: ${{ env.BTAP_WORKSPACE_DIR }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
