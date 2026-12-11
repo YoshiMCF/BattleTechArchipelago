@@ -1,4 +1,4 @@
-name :Build BattleTechArchipelago on push
+name: Build BattleTechArchipelago on push
 run-name: Build branch ${{ github.ref }} started by ${{ github.actor }}
 on: [push]
 jobs:
