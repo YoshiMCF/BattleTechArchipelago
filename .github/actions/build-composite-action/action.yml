@@ -33,6 +33,7 @@ runs:
         DEPENDENCIES_URL: ${{ inputs.dependencies_url }}
         DEPENDENCIES_URL_LOGIN: ${{ inputs.dependencies_url_username }}:${{ inputs.dependencies_url_password }}
         DEPENDENCIES_7Z_PASSWORD: ${{ inputs.dependencies_7z_password }}
+        BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
       working-directory: ${{ env.BT_DEPS_DIR }}
       run: |
         curl.exe -u "$env:DEPENDENCIES_URL_LOGIN" "$env:DEPENDENCIES_URL" -o "deps.7z"
