@@ -60,6 +60,7 @@ jobs:
           dir "$env:BTAP_OUTPUT_DIR" -Recurse
           Compress-Archive -Path "$env:BTAP_OUTPUT_DIR\*" -DestinationPath "$env:BTAP_ZIP_PATH"
       - name: Set up credentials
+        working-directory: ${{ env.BTAP_WORKSPACE_DIR }}
         run: |
           git config user.email "git@github.com"
           git config user.name "${{ github.actor }}"
