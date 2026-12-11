@@ -7,6 +7,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
       - uses: microsoft/setup-msbuild@v3
-      - uses: ./.github/actions/build-composite-action
+      - uses: .\.github\actions\build-composite-action
         with:
           workspace: ${{ github.workspace }}
