@@ -6,12 +6,15 @@ on:
       btap_ref:
         required: true
         type: string
+        default: "main"
       btap_version: # Adds this tag to btap_ref
         required: true
         type: string
+        default: "0.0.0"
       apworld_version: # This is a tag in the server repo.
         required: true
         type: string
+        default: "0.0.0"
       release_notes: # TODO file or commit msg
         required: true
         type: string
@@ -26,20 +29,28 @@ jobs:
       BTAP_WORKSPACE_DIR: ${{ github.workspace }}\BattleTechArchipelago
       AP_DIR: ${{ github.workspace }}\Archipelago
       APWORLD_TAG: ${{ inputs.apworld_version }}
-      APWORLD_DIR: ${{ github.workspace }}\Archipelago\worlds\battletech
-      APWORLD_ZIP_PATH: ${{ github.workspace }}\battletech_${{ inputs.apworld_version }}.apworld
+      APWORLD_OUTPUT_DIR: ${{ github.workspace }}\Archipelago\build\apworlds
+      APWORLD_ZIP_PATH: ${{ github.workspace }}\Archipelago\build\apworlds\battletech.apworld
     steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
       - name: Check out apworld ${{ inputs.apworld_version }}
         uses: actions/checkout@v7
         with:
           repository: YoshiMCF/Archipelago
           ref: ${{ inputs.apworld_version }}
           path: ${{ env.AP_DIR }}
-      - name: Zip APWorld
-        working-directory: ${{ env.APWORLD_DIR }}
+      - name: Create APWorld
+        working-directory: ${{ env.AP_DIR }}
         run: |
-          Compress-Archive -Path * -DestinationPath "$env:APWORLD_ZIP_PATH"
-          dir "${{ github.workspace }}"
+          python Launcher.py "Build APWorlds" -- "BATTLETECH"
+          dir ${{ env.APWORLD_OUTPUT_DIR }}
+
       - name: Check out BTAP
         uses: actions/checkout@v7 # Must happen here in order to use build-composite-action
         with:
