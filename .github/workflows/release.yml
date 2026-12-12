@@ -32,6 +32,12 @@ jobs:
       APWORLD_OUTPUT_DIR: ${{ github.workspace }}\Archipelago\build\apworlds
       APWORLD_ZIP_PATH: ${{ github.workspace }}\Archipelago\build\apworlds\battletech.apworld
     steps:
+      - name: Check out apworld ${{ inputs.apworld_version }}
+        uses: actions/checkout@v7
+        with:
+          repository: YoshiMCF/Archipelago
+          ref: ${{ inputs.apworld_version }}
+          path: ${{ env.AP_DIR }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
@@ -39,12 +45,6 @@ jobs:
       - name: Install Python dependencies
         run: |
           pip install -r requirements.txt
-      - name: Check out apworld ${{ inputs.apworld_version }}
-        uses: actions/checkout@v7
-        with:
-          repository: YoshiMCF/Archipelago
-          ref: ${{ inputs.apworld_version }}
-          path: ${{ env.AP_DIR }}
       - name: Create APWorld
         working-directory: ${{ env.AP_DIR }}
         run: |
