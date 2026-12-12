@@ -43,6 +43,7 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
       - name: Install Python dependencies
+        working-directory: ${{ env.AP_DIR }}
         run: |
           pip install -r requirements.txt
       - name: Create APWorld
