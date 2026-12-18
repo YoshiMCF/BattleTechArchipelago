@@ -8,8 +8,8 @@ jobs:
       DEPENDENCIES_URL: ${{ secrets.DEPENDENCIES_URL }}
       DEPENDENCIES_URL_LOGIN: ${{ secrets.DEPENDENCIES_URL_USERNAME }}:${{ secrets.DEPENDENCIES_URL_PASSWORD }}
       DEPENDENCIES_7Z_PASSWORD: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
-      BT_DIR: ${{ inputs.workspace }}\BATTLETECH
-      BT_DEPS_DIR: ${{ inputs.workspace }}\BATTLETECH\BattleTech_Data\Managed
+      BT_DIR: ${{ github.workspace }}\BATTLETECH
+      BT_DEPS_DIR: ${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed
       BTAP_OUTPUT_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
     steps:
       - uses: actions/checkout@v7
