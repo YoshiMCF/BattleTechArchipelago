@@ -10,6 +10,7 @@ jobs:
       DEPENDENCIES_7Z_PASSWORD: ${{ secrets.DEPENDENCIES_7Z_PASSWORD }}
       BT_DIR: ${{ github.workspace }}\BATTLETECH
       BT_DEPS_DIR: ${{ github.workspace }}\BATTLETECH\BattleTech_Data\Managed
+      BT_MODS_DIR: ${{ github.workspace }}\BATTLETECH\Mods
       BTAP_OUTPUT_DIR: ${{ github.workspace }}\BATTLETECH\Mods\BattleTechArchipelago
     steps:
       - uses: actions/checkout@v7
@@ -28,5 +29,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: battletech-archipelago.zip
-          path: ${{ env.BTAP_OUTPUT_DIR }}
+          path: ${{ env.BT_MODS_DIR }}
           if-no-files-found: error
