@@ -38,4 +38,4 @@ jobs:
       run: |
         git tag -f "${{ inputs.btap_version }}"
         git commit --allow-empty -m "Updated mod.json to ${{ inputs.btap_version }}"
-        git push -f origin
+        git push -f origin "${{ inputs.btap_version }}" "${{ inputs.btap_ref }}"
