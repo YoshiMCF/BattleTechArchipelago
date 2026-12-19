@@ -2,7 +2,7 @@
 	"Name": "Archipelago",
 	"Description": "Allows BattleTech to work with the Archipelago multiplayer randomizer system",
 	"Author": "Mike 'Yoshi MCF' Feldman",
-	"Version": "",
+	"Version": "0.1.0",
 	"Enabled": true,
 
 	"DLL": "BattleTechArchipelago.dll",
