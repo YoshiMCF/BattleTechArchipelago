@@ -36,6 +36,6 @@ jobs:
         # TODO update assembly version
     - name: Tag BTAP ${{ inputs.btap_ref}} ${{ inputs.btap_version }}
       run: |
-        git tag -f "${{ inputs.btap_version }}"
         git commit --allow-empty -m "Updated mod.json to ${{ inputs.btap_version }}"
+        git tag -f "${{ inputs.btap_version }}"
         git push -f origin "${{ inputs.btap_version }}" "${{ inputs.btap_ref }}"
