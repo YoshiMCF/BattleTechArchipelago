@@ -23,7 +23,7 @@ jobs:
       BTAP_WORKSPACE_DIR: ${{ github.workspace }}/BattleTechArchipelago
       BTAP_TAG: ${{ inputs.btap_version }}
       BTAP_FILE: battletech-archipelago.zip
-      RELEASE_NAME: BTAP ${{ inputs.btap_version }}, APWorld ${{ inputs.apworld_version }}
+      RELEASE_NAME: "BTAP ${{ inputs.btap_version }}, APWorld ${{ inputs.apworld_version }}"
     steps:
       - name: Check out apworld ${{ inputs.apworld_version }}
         uses: actions/checkout@v7
