@@ -28,6 +28,6 @@ jobs:
         run: msbuild -t:build -restore -p:RestorePackagesConfig=true BattleTechArchipelago.sln -p:Configuration=Release "-p:BattleTechGameDir=$env:BT_DIR"
       - uses: actions/upload-artifact@v7
         with:
-          name: battletech-archipelago_${{ github.sha }}.zip
+          name: battletech-archipelago.zip
           path: ${{ env.BT_MODS_DIR }}
           if-no-files-found: error
