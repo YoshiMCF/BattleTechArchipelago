@@ -30,7 +30,7 @@ jobs:
         git config user.name "$USERNAME"
     - name: Update mod.json
       run: |
-        sed -i -e 's/"Version": "[[:digit:]]\+.[[:digit:]]\+.[[:digit:]]\+"/"Version": "${{ inputs.apworld_version }}"/' mod.json
+        sed -i -e 's/"Version": ".*"/"Version": "${{ inputs.btap_version }}"/' mod.json
         cat mod.json
         git add mod.json
         # TODO update assembly version
