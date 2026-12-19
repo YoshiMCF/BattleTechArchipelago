@@ -20,7 +20,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         ref: ${{ inputs.btap_ref }}
-        token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        token: ${{ secrets.PERSONAL_ACCESS_TOKEN }} # PAT with permission "Contents: read and write"
     - name: Set up credentials
       env: # email format: https://github.com/actions/checkout#push-a-commit-using-the-built-in-token
         USERNAME: ${{ github.actor }}
@@ -28,14 +28,14 @@ jobs:
       run: |
         git config user.email "$EMAIL"
         git config user.name "$USERNAME"
-    - name: Update Version.cs
+    - name: Update mod.json
       run: |
-        # TODO
-        #sed -i -e 's/"world_version": "[[:digit:]]\+.[[:digit:]]\+.[[:digit:]]\+"/"world_version": "${{ inputs.apworld_version }}"/' archipelago.json
-        #cat Version.cs
-        #git add Version.cs
+        sed -i -e 's/"Version": "[[:digit:]]\+.[[:digit:]]\+.[[:digit:]]\+"/"Version": "${{ inputs.apworld_version }}"/' mod.json
+        cat mod.json
+        git add mod.json
+        # TODO update assembly version
     - name: Tag BTAP ${{ inputs.btap_ref}} ${{ inputs.btap_version }}
       run: |
         git tag -f "${{ inputs.btap_version }}"
-        git commit --allow-empty -m "Updated Version.cs to ${{ inputs.btap_version }}"
+        git commit --allow-empty -m "Updated mod.json to ${{ inputs.btap_version }}"
         git push -f origin
