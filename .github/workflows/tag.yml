@@ -1,0 +1,41 @@
+name: Tag BattleTechArchipelago version
+run-name: Tag BattleTechArchipelago ${{ inputs.btap_ref }} -> ${{ inputs.btap_version }}
+on:
+  workflow_dispatch:
+    inputs:
+      btap_ref:
+        required: true
+        type: string
+        default: "main"
+      btap_version:
+        required: true
+        type: string
+        default: "0.0.0"
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out BTAP ${{ inputs.btap_ref }}
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.btap_ref }}
+        token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+    - name: Set up credentials
+      env: # email format: https://github.com/actions/checkout#push-a-commit-using-the-built-in-token
+        USERNAME: ${{ github.actor }}
+        EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+      run: |
+        git config user.email "$EMAIL"
+        git config user.name "$USERNAME"
+    - name: Update Version.cs
+      run: |
+        # TODO
+        #sed -i -e 's/"world_version": "[[:digit:]]\+.[[:digit:]]\+.[[:digit:]]\+"/"world_version": "${{ inputs.apworld_version }}"/' archipelago.json
+        #cat Version.cs
+        #git add Version.cs
+    - name: Tag BTAP ${{ inputs.btap_ref}} ${{ inputs.btap_version }}
+      run: |
+        git tag -f "${{ inputs.btap_version }}"
+        git commit --allow-empty -m "Updated Version.cs to ${{ inputs.btap_version }}"
+        git push -f origin
