@@ -75,6 +75,7 @@ jobs:
           skip-decompress: true
 
       - name: Create release
+        working-directory: ${{ env.BTAP_WORKSPACE_DIR }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -82,5 +83,5 @@ jobs:
           gh release delete "$BTAP_TAG" -y || true
           #TODO release notes from file (-F release-notes.md)
           gh release create "$BTAP_TAG" --verify-tag --notes "$RELEASE_NAME"
-          gh release upload "$BTAP_TAG" "$BTAP_FILE"
-          gh release upload "$BTAP_TAG" "$APWORLD_FILE"
+          gh release upload "$BTAP_TAG" "$GITHUB_WORKSPACE/$BTAP_FILE"
+          gh release upload "$BTAP_TAG" "$GITHUB_WORKSPACE/$APWORLD_FILE"
