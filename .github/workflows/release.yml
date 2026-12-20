@@ -30,9 +30,9 @@ jobs:
         with:
           repository: ${{ env.AP_REPO }}
           ref: ${{ inputs.apworld_version }}
-          path: ${{ env.AP_DIR }}
+          path: ${{ env.AP_WORKSPACE_DIR }}
       - name: Find AP Run ID
-        working-directory: ${{ env.AP_DIR }}
+        working-directory: ${{ env.AP_WORKSPACE_DIR }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -79,8 +79,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls
-          pwd
-          echo ${{ github.workspace }}
           gh release delete "$BTAP_TAG" -y || true
           #TODO release notes from file (-F release-notes.md)
           gh release create "$BTAP_TAG" --verify-tag --notes "$RELEASE_NAME"
