@@ -37,14 +37,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # https://stackoverflow.com/questions/76464269/how-to-rerun-a-github-action-workflow-from-the-command-line-and-have-the-status/76465815#76465815
+          set -x
           AP_SHA=$(git rev-parse HEAD)
-          echo "AP_SHA: $AP_SHA"
+          #echo "AP_SHA: $AP_SHA"
           AP_RUN_JSON=$(gh api repos/$AP_REPO/commits/$AP_SHA/check-runs)
-          echo "AP_RUN_JSON: $AP_RUN_JSON"
-          AP_RUN_POST_JQ=$(echo $AP_RUN_JSON | jq -r '.check_runs[] | select(.name == "package") | .html_url | capture("/runs/(?<number>[0-9]+)/job") | .number')
-          echo "AP_RUN_POST_JQ: $AP_RUN_POST_JQ"
-          AP_RUN_ID=$(echo $AP_RUN_POST_JQ | sed 's/"//g' | head -n 1)
-          echo "AP_RUN_ID: $AP_RUN_ID"
+          #echo "AP_RUN_JSON: $AP_RUN_JSON"
+          AP_RUN_ID=$(echo $AP_RUN_JSON | jq -r '.check_runs[] | select(.name == "package") | .html_url | capture("/runs/(?<number>[0-9]+)/job") | .number' | head -n1)
+          #echo "AP_RUN_ID: $AP_RUN_ID"
           # https://stackoverflow.com/questions/57968497/how-do-i-set-an-env-var-with-a-bash-expression-in-github-actions
           echo "AP_RUN_ID=$AP_RUN_ID" >> $GITHUB_ENV
       - name: Download APWorld
@@ -65,14 +64,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -x
           BTAP_SHA=$(git rev-parse HEAD)
-          echo "BTAP_SHA: $BTAP_SHA"
+          #echo "BTAP_SHA: $BTAP_SHA"
           BTAP_RUN_JSON=$(gh api repos/$GITHUB_REPOSITORY/commits/$BTAP_SHA/check-runs)
-          echo "BTAP_RUN_JSON: $BTAP_RUN_JSON"
-          BTAP_RUN_POST_JQ=$(echo $BTAP_RUN_JSON | jq -r '.check_runs[] | select(.name == "build") | .html_url | capture("/runs/(?<number>[0-9]+)/job") | .number')
-          echo "BTAP_RUN_POST_JQ: $BTAP_RUN_POST_JQ"
-          BTAP_RUN_ID=$(echo $BTAP_RUN_POST_JQ | sed 's/"//g' | head -n 1)
-          echo "BTAP_RUN_ID: $BTAP_RUN_ID"
+          #echo "BTAP_RUN_JSON: $BTAP_RUN_JSON"
+          BTAP_RUN_ID=$(echo $BTAP_RUN_JSON | jq -r '.check_runs[] | select(.name == "build") | .html_url | capture("/runs/(?<number>[0-9]+)/job") | .number' | head -n1)
+          #echo "BTAP_RUN_ID: $BTAP_RUN_ID"
           echo "BTAP_RUN_ID=$BTAP_RUN_ID" >> $GITHUB_ENV
       - name: Download BTAP Zip
         uses: actions/download-artifact@v8
