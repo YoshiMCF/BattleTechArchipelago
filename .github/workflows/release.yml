@@ -78,6 +78,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           #TODO release notes from file (-F release-notes.md)
-          gh release create "$RELEASE_NAME" --notes "$RELEASE_NAME"
-          gh release upload "$RELEASE_NAME" --clobber "$BTAP_FILE"
-          gh release upload "$RELEASE_NAME" --clobber "$APWORLD_FILE"
+          gh release create "$BTAP_TAG" --notes "$RELEASE_NAME"
+          gh release upload "$BTAP_TAG" --clobber "$BTAP_FILE"
+          gh release upload "$BTAP_TAG" --clobber "$APWORLD_FILE"
