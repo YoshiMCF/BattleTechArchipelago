@@ -72,6 +72,7 @@ jobs:
           name: ${{ env.BTAP_FILE }}
           github-token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           run-id: ${{ env.BTAP_RUN_ID }}
+          skip-decompress: true
 
       - name: Create release
         env:
