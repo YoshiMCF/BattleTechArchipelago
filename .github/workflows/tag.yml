@@ -15,6 +15,8 @@ on:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.btap_version }}
     steps:
     - name: Check out BTAP ${{ inputs.btap_ref }}
       uses: actions/checkout@v7
@@ -30,10 +32,15 @@ jobs:
         git config user.name "$USERNAME"
     - name: Update mod.json
       run: |
-        sed -i -e 's/"Version": ".*"/"Version": "${{ inputs.btap_version }}"/' mod.json
+        sed -i -e 's/"Version": ".*"/"Version": "$VERSION"/' mod.json
         cat mod.json
         git add mod.json
-        # TODO update assembly version
+    - name: Update assembly version
+      run: |
+        sed -i -e 's/<AssemblyVersion>.*</<AssemblyVersion>$VERSION<"/' BattleTechArchipelago.csproj
+        grep AssemblyVersion BattleTechArchipelago.csproj
+        sed -i -e 's/<FileVersion>.*</<FileVersion>$VERSION<"/' BattleTechArchipelago.csproj
+        grep FileVersion BattleTechArchipelago.csproj
     - name: Tag BTAP ${{ inputs.btap_ref}} ${{ inputs.btap_version }}
       run: |
         git commit --allow-empty -m "Updated mod.json to ${{ inputs.btap_version }}"
