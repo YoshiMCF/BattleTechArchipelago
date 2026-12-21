@@ -30,9 +30,6 @@ public static class Main {
 
 		// apply all patches that are in classes annotated with [HarmonyPatch]
 		Harmony.CreateAndPatchAll(typeof(Main).Assembly);
-
-		// run a specific patch found in a class which wasn't annotated with HarmonyPatch and therefore wasn't applied earlier
-		Harmony.CreateAndPatchAll(typeof(Main));
 	}
 
 	public static void LoadAPIcons() {
@@ -45,13 +42,5 @@ public static class Main {
 
 	public static void LogStack(LogLevel logLevel = LogLevel.Debug) {
 		Log.LogAtLevel(logLevel, new System.Diagnostics.StackTrace(skipFrames: 1));
-	}
-
-	[HarmonyPatch(typeof(VersionInfo), nameof(VersionInfo.GetReleaseVersion))]
-	[HarmonyPostfix]
-	[HarmonyAfter("io.github.mpstark.ModTek")]
-	static void GetReleaseVersion(ref string __result) {
-		var old = __result;
-		__result = old + "\nBTArchipelago v0.0.1";
 	}
 }
