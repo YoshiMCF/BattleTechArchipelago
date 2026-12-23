@@ -1,0 +1,95 @@
+name: Bug Report
+description: File a bug report.
+title: "[Bug]: "
+labels: ["bug"]
+projects: ["YoshiMCF/BattleTechArchipelago"]
+assignees:
+  - YoshiMCF
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+
+  - type: dropdown
+    id: contact-type
+    attributes:
+      label: How can contact you about this bug if I need more information?
+      options:
+        - Do not contact me
+        - Email
+        - Discord
+        - Bsky
+      default: 0
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: User name
+      placeholder: ex. email@example.com, or foo.bsky.social
+    validations:
+      required: false
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      placeholder: The game became unresponsive after receiving a Cash item.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: Cash items add cash and do not cause the game to become unresponsive.
+    validations:
+      required: true
+ 
+  - type: textarea
+    id: repro
+    attributes:
+      label: How did this happen?
+      placeholder: |
+        1. Start a new game
+        2. Finish character creation
+        3. Use the command '/send Kerensky Cash' from Archipelago's room page
+    validations:
+      required: true
+ 
+  - type: input
+    id: ap-version
+    attributes:
+      label: APWorld version
+      description: Rename battletech.apworld to battletech.zip, open it, and look for world_version in archipelago.json
+      placeholder: a.b.c
+    validations:
+      required: true
+
+  - type: input
+    id: btap-version
+    attributes:
+      label: BattleTech Archipelago version
+      description: Open BattleTech, click Mods, and look for the numbers next to Archipelago
+      placeholder: x.y.z
+    validations:
+      required: true
+ 
+  - type: upload
+    id: logs
+    attributes:
+      label: Upload logs
+      description: If possible, upload BATTLETECH/Mods/.modtek/battletech_log.txt immediately after the bug occurred
+    validations:
+      required: false
+
+  - type: upload
+    id: attachments
+    attributes:
+      label: Upload attachments
+      description: If possible, upload screenshots or videos showing the bug occurring
+    validations:
+      required: false
