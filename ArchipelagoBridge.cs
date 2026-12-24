@@ -96,6 +96,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 
 		Main.Log.Log($"Connecting and logging in as {username}");
 
+		// The optional version arg to TryConnectAndLogin is the AP protocol version, not APWorld or client mod version.
 		LoginResult result = bridge._session.TryConnectAndLogin(GAME_NAME, username, ItemsHandlingFlags.AllItems, password: password);
 
 		if (result.Successful) {
@@ -127,6 +128,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 		SubscribeToArchipelagoCallbacks();
 
 		Main.Log.Log($"Reconnecting and logging in as {_username}");
+		// The optional version arg to TryConnectAndLogin is the AP protocol version, not APWorld or client mod version.
 		LoginResult result = _session.TryConnectAndLogin(GAME_NAME, _username, ItemsHandlingFlags.AllItems, password: _password);
 
 		if (result.Successful) {
