@@ -45,13 +45,13 @@ class ConnectionDialog : MonoBehaviour {
 		_windowRect = new Rect(windowX, windowY, windowWidth, windowHeight);
 	}
 
-	// TODO delete when leaving the scene
-	// TODO hide when e.g. mod manager appears
-	void Update() {
-
-	}
-
 	void OnGUI() {
+		// By default, PopupRootTopIndex is 3: it holds a UIManagerFader, a LoadingCurtain, and a VersionInfoStamp.
+		// If it has any more than that, then there's a real popup (mods, settings, quit confirmation, etc.) showing
+		const int NO_POPUPS_SHOWING_COUNT = 3;
+		if (LazySingletonBehavior<UIManager>.Instance.PopupRootTopIndex > NO_POPUPS_SHOWING_COUNT)
+			return;
+
 		GUI.skin.window.fontSize = FONT_SIZE;
 		GUI.skin.window.padding.top = FONT_SIZE;
 		_windowRect = GUI.Window(WINDOW_ID, _windowRect, OnWindow, "Archipelago Login");
