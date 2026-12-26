@@ -1,6 +1,7 @@
 ﻿using Archipelago.MultiClient.Net.Models;
 using Archipelago.Newtonsoft.Json;
 using BattleTech;
+using HBS.Collections;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -333,15 +334,28 @@ public class ItemsHandler : MonoBehaviour {
 		return true;
 	}
 
-	/* TODO
 	[ItemHandler(401)]
 	public bool AddHighSpirits() {
 		SimGameState simGame = UnityGameInstance.BattleTechGame.Simulation;
+
+		if (simGame.PilotRoster.Count == 0) {
+			Main.Log.Log($"No pilots to add high spirits");
+			return true;
+		}
+
 		Pilot randomPilot = simGame.PilotRoster[UnityEngine.Random.Range(0, simGame.PilotRoster.Count)];
-		SimGameEventResult evt = new SimGameEventResult();
-		// SimGameState.BuildSimGameResults()?
+		int duration = ArchipelagoBridge.instance.GetHighSpiritsRewardDuration();
+		SimGameEventResult evt = new SimGameEventResult {
+			Scope = EventScope.MechWarrior,
+			AddedTags = new TagSet(items: Pilot.PILOTDEFTAG_HIGH_MORALE), // specify items to avoid the single string tagFile constructor
+			TemporaryResult = true,
+			ResultDuration = duration
+		};
+		SimGameState.ApplySimGameEventResult(evt, [ randomPilot ]);
+
+		Main.Log.Log($"Set {Pilot.PILOTDEFTAG_HIGH_MORALE} on {randomPilot.Name} for {duration} days");
+		return true;
 	}
-	*/
 
 	private static readonly string[] TECH_POINT_UPGRADES = {
 		"argo_mechBay_scaffolding",
