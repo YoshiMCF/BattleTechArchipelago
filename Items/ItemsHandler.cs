@@ -256,7 +256,12 @@ public class ItemsHandler : MonoBehaviour {
 
 	#region Item caches
 	private bool AddItemCache(long apId) {
+		// There's a null ref exception coming from this function
+		// when a weapon cache is received as part of a secondary objective location (contracts and salvage will probably trigger it too)
+		// TODO REMOVE
+		Debug.Log($"BattleTechGame: {UnityGameInstance.BattleTechGame}, SimGameState: ${UnityGameInstance.BattleTechGame?.Simulation}");
 		SimGameState simState = UnityGameInstance.BattleTechGame.Simulation;
+
 		// from SimGameInterruptManager.CouldDisplay()
 		bool canShowCache = (!simState.TravelManager?.InTransition ?? false) &&
 			(!simState.ConversationManager?.IsOn ?? false) &&
@@ -269,10 +274,12 @@ public class ItemsHandler : MonoBehaviour {
 			(!simState.InterruptQueue?.IsOpen ?? false) &&
 			(!simState.InterruptQueue?.HasQueue ?? false) &&
 			UnityGameInstance.BattleTechGame.Combat == null;
+		Debug.Log($"canShowCache: {canShowCache}");
 
 		if (canShowCache) {
 			//simState.InterruptQueue.QueueRewardsPopup(apId.ToString());
 			APRewardsPopupEntry entry = new APRewardsPopupEntry(apId);
+			Debug.Log($"InterruptQueue: {simState.InterruptQueue}");
 			simState.InterruptQueue.AddInterrupt(entry);
 			Main.Log.LogDebug($"Added interrupt queue entry for {apId}");
 		}
