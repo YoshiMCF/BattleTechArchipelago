@@ -24,6 +24,9 @@ public class LocationsHandler : MonoBehaviour {
 	private Dictionary<long, int> _completedContracts = new Dictionary<long, int>();
 	public IReadOnlyDictionary<long, int> completedContracts => _completedContracts;
 
+	[JsonProperty]
+	private int _completedSecondaryObjectives;
+
 	static LocationsHandler() {
 		Dictionary<long, Func<LocationsHandler, bool>> locationHandlers = new Dictionary<long, Func<LocationsHandler, bool>>();
 		_locationHandlers = locationHandlers;
@@ -435,8 +438,35 @@ public class LocationsHandler : MonoBehaviour {
 	}
 	#endregion
 
-	// TODO
-	public const long MIN_OPTIONAL_OBJECTIVES_LOCATION_ID = 1800;
+	public const long MIN_SECONDARY_OBJECTIVES_LOCATION_ID = 1800;
+	public void SecondaryObjectivesCompleted(int count) {
+		if (count <= 0)
+			return;
+
+		int prevCompletedSecondaryObjectives = _completedSecondaryObjectives;
+		int prevCompletedLocationCount = Mathf.Min(_completedSecondaryObjectives / ArchipelagoBridge.instance.GetSecondaryObjectivesPerReward(),
+			ArchipelagoBridge.instance.GetSecondaryObjectiveLocationCount());
+
+		_completedSecondaryObjectives += count;
+
+		int completedLocationCount = Mathf.Min(_completedSecondaryObjectives / ArchipelagoBridge.instance.GetSecondaryObjectivesPerReward(),
+			ArchipelagoBridge.instance.GetSecondaryObjectiveLocationCount());
+
+		Main.Log.Log($"Went from {prevCompletedSecondaryObjectives} secondary objectives ({prevCompletedLocationCount} locations) to " +
+			$"{_completedSecondaryObjectives} secondary objectives ({completedLocationCount} locations)");
+
+		for (int i = 0; i < prevCompletedLocationCount; ++i) {
+			long locationId = MIN_SECONDARY_OBJECTIVES_LOCATION_ID + i;
+			Assert.IsTrue(checkedLocations.Contains(locationId));
+		}
+
+		for (int i = prevCompletedLocationCount; i < completedLocationCount; ++i) {
+			long locationId = MIN_SECONDARY_OBJECTIVES_LOCATION_ID + i;
+			bool successfullyAddedLocation = checkedLocations.Add(locationId);
+			Assert.IsTrue(successfullyAddedLocation);
+			ArchipelagoBridge.instance.CompleteLocationCheck(locationId);
+		}
+	}
 
 	#region Contracts
 	public const long MIN_CONTRACT_LOCATION_ID = 1900;

@@ -444,6 +444,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public bool AutoScoutSalvageLocations() => GetSlotDataBool("auto_scout_salvage_locations");
 	public bool AutoScoutShopLocations() => GetSlotDataBool("auto_scout_shop_locations");
 	public float GetSalvageDropChance() => GetSlotDataInt("ap_salvage_drop_chance") / 100.0f;
+	public int GetSecondaryObjectivesPerReward() => GetSlotDataInt("secondary_objectives_per_reward");
 	public int GetCashRewardAmount() => GetSlotDataInt("cash_reward_amount");
 	public int GetShopLocationCost() => GetSlotDataInt("shop_location_cost");
 	public int GetPilotXPRewardAmount() => GetSlotDataInt("pilot_xp_reward_amount");
@@ -455,5 +456,6 @@ public class ArchipelagoBridge : MonoBehaviour {
 	public int GetXPCapRewardAmount() => GetSlotDataInt("xp_cap_reward_amount");
 	public float GetArgoDriveSpeedMultiplier() => (100 - GetSlotDataInt("argo_drive_speed_multiplier")) / 100.0f;
 	public int GetSalvageLocationCount() => GetDynamicLocationCount(SalvageUtils.MIN_SALVAGE_ID);
+	public int GetSecondaryObjectiveLocationCount() => GetDynamicLocationCount(LocationsHandler.MIN_SECONDARY_OBJECTIVES_LOCATION_ID);
 	#endregion
 }
