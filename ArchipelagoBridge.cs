@@ -43,7 +43,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 	const string GAME_NAME = "BATTLETECH";
 
 	[JsonProperty]
-	private Uri _uri;
+	public Uri uri;
 	[JsonProperty]
 	private string _username;
 	[JsonProperty]
@@ -79,10 +79,10 @@ public class ArchipelagoBridge : MonoBehaviour {
 
 	public static bool CreateForNewGame(string serverUrl, uint port, string username, string password) {
 		ArchipelagoBridge bridge = Create();
-		bridge._uri = new Uri($"{serverUrl}:{port}");
-		Main.Log.Log($"Creating session {bridge._uri}");
+		bridge.uri = new Uri($"{serverUrl}:{port}");
+		Main.Log.Log($"Creating session {bridge.uri}");
 
-		bridge._session = ArchipelagoSessionFactory.CreateSession(bridge._uri);
+		bridge._session = ArchipelagoSessionFactory.CreateSession(bridge.uri);
 		if (bridge._session == null) {
 			Main.Log.LogError("Failed to create Archipelago session");
 			Destroy(bridge.gameObject);
@@ -116,9 +116,9 @@ public class ArchipelagoBridge : MonoBehaviour {
 	}
 
 	public void OnDeserializationComplete() {
-		Main.Log.Log($"Creating session from savegame {_uri}");
+		Main.Log.Log($"Creating session from savegame {uri}");
 
-		_session = ArchipelagoSessionFactory.CreateSession(_uri);
+		_session = ArchipelagoSessionFactory.CreateSession(uri);
 		if (_session == null) {
 			Main.Log.LogError($"Failed to create Archipelago session");
 			locationsHandler.OnDeserializationComplete();
@@ -200,7 +200,7 @@ public class ArchipelagoBridge : MonoBehaviour {
 		Main.Log.Log($"Attempting to reconnect at {_lastReconnectAttemptTimestamp}, attempt {_reconnectAttemptCount}");
 
 		// Websockets cannot be reused, so a whole new session must be created.
-		_session = ArchipelagoSessionFactory.CreateSession(_uri);
+		_session = ArchipelagoSessionFactory.CreateSession(uri);
 		if (_session == null) {
 			Main.Log.LogError($"Failed to create Archipelago session");
 			_connectionNotification.connectionStatus = ConnectionStatus.Disconnected;
