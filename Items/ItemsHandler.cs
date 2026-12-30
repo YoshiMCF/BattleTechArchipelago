@@ -258,30 +258,38 @@ public class ItemsHandler : MonoBehaviour {
 	private bool AddItemCache(long apId) {
 		// There's a null ref exception coming from this function
 		// when a weapon cache is received as part of a secondary objective location (contracts and salvage will probably trigger it too)
-		// TODO REMOVE
-		Debug.Log($"BattleTechGame: {UnityGameInstance.BattleTechGame}, SimGameState: ${UnityGameInstance.BattleTechGame?.Simulation}");
 		SimGameState simState = UnityGameInstance.BattleTechGame.Simulation;
 
 		// from SimGameInterruptManager.CouldDisplay()
-		bool canShowCache = (!simState.TravelManager?.InTransition ?? false) &&
-			(!simState.ConversationManager?.IsOn ?? false) &&
-			!simState.VideoPlayerActive &&
-			(!simState.CharacterCreation?.isActiveAndEnabled ?? false) &&
-			simState.Credits == null &&
-			!simState.Saving &&
-			(!simState.RoomManager?.MechBayRoom?.mechLabOpen ?? false) &&
-			(!simState.InterruptQueue?.IsFaderOn ?? false) &&
-			(!simState.InterruptQueue?.IsOpen ?? false) &&
-			(!simState.InterruptQueue?.HasQueue ?? false) &&
-			UnityGameInstance.BattleTechGame.Combat == null;
-		Debug.Log($"canShowCache: {canShowCache}");
+		// do NOT use null conditional member access operators (x?.y) on Unity objects!
+		// https://stackoverflow.com/questions/56875706/how-am-i-misusing-the-null-coalescing-operator-is-this-evaluating-null-correc
+		bool canShowCache = true;
+		if (simState.TravelManager != null)
+			canShowCache &= !simState.TravelManager.InTransition;
+		if (simState.ConversationManager != null)
+			canShowCache &= !simState.ConversationManager.IsOn;
+		canShowCache &= !simState.VideoPlayerActive;
+		if (simState.CharacterCreation != null)
+			canShowCache &= !simState.CharacterCreation.isActiveAndEnabled;
+		canShowCache &= simState.Credits == null;
+		canShowCache &= !simState.Saving;
+		if (simState.RoomManager != null && simState.RoomManager.MechBayRoom != null && simState.RoomManager.MechBayRoom.mechBay != null)
+			// mechLabOpen internally checks mechBay.mechLab != null, but it's possible for mechBay to be null e.g. when salvage is confirmed
+			canShowCache &= !simState.RoomManager.MechBayRoom.mechLabOpen;
+
+		if (simState.InterruptQueue == null) {
+			canShowCache = false;
+		} else {
+			canShowCache &= !simState.InterruptQueue.IsFaderOn;
+			canShowCache &= !simState.InterruptQueue.IsOpen;
+			canShowCache &= !simState.InterruptQueue.HasQueue;
+		}
+
+		canShowCache &= UnityGameInstance.BattleTechGame.Combat == null;
 
 		if (canShowCache) {
-			//simState.InterruptQueue.QueueRewardsPopup(apId.ToString());
 			APRewardsPopupEntry entry = new APRewardsPopupEntry(apId);
-			Debug.Log($"InterruptQueue: {simState.InterruptQueue}");
 			simState.InterruptQueue.AddInterrupt(entry);
-			Main.Log.LogDebug($"Added interrupt queue entry for {apId}");
 		}
 
 		return canShowCache;
